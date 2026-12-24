@@ -5,10 +5,11 @@ const CHRISTMAS_LETTER = {
   tag: "Feliz Natal • 2026",
   title: "Para Duda 🎄❤️",
   paragraphs: [
-    "Você atravessou os telhados sob a neve, desviou dos espinhos, pulou presentes e me salvou mais uma vez — do jeitinho que você ilumina os meus dias na vida real.",
-    "Esse joguinho nasceu como um presente especial pra você, e eu quis atualizar ele com uma fase bônus de Natal pra te lembrar o quanto eu amo ter você ao meu lado em cada fase.",
-    "Obrigado por ser minha melhor companhia, meu abrigo e o meu melhor presente. Que o nosso Natal seja cheio de amor, risadas e momentos inesquecíveis juntos.",
-    "Te amo muito, Duda! Feliz Natal! ✨❤️",
+    "Como sempre, meu amô fez o possível e o impossível pra me salvar. Você sempre me dá muita força, um apoio descomunal e faz dos meus dias os melhores que alguém poderia viver.",
+    "Já não enxergo mais minha vida sem você, e sou muito muito muito muito feliz por termos cruzado nossos caminhos nessa vida.",
+    "Esse joguinho nasceu como um presente especial pra você faz um tempinho, e como eu tô pobrinho xoxo capenga, eu quis atualizar ele com uma fasezinha bônus de Natal pra te lembrar o quanto eu amo ter você ao meu lado, em cada fase da minha vida.",
+    "Obrigado por ser minha melhor companhia, meu abrigo e o meu melhor presente. Feliz 2º Natal que passamos juntos!!!! (EBA!!!)",
+    "Te amo muito, minha gatinha! ❤️",
   ],
   signature: "Com todo amor, Felipe 🎅❤️",
 };
@@ -1504,163 +1505,474 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha))})`;
 }
 
+function drawPixelGrid(grid, palette, originX, originY, px = 2) {
+  for (let row = 0; row < grid.length; row += 1) {
+    const line = grid[row];
+    for (let col = 0; col < line.length; col += 1) {
+      const ch = line[col];
+      if (ch === "." || ch === " ") {
+        continue;
+      }
+      const color = palette[ch];
+      if (!color) {
+        continue;
+      }
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(originX + col * px), Math.round(originY + row * px), Math.ceil(px), Math.ceil(px));
+    }
+  }
+}
+
+const PIXEL_HEART_GRID = [
+  "..kk...kk..",
+  ".kRRk.kRRk.",
+  "kRWPRkRRRRk",
+  "kWPRRRRRRDk",
+  "kPRRRRRRRDk",
+  ".kRRRRRRDk.",
+  "..kRRRRDk..",
+  "...kRRDk...",
+  "....kDk....",
+  ".....k.....",
+];
+
+const PIXEL_HEART_PALETTE = {
+  k: "#2b0918",
+  R: "#ff3b6b",
+  D: "#be123c",
+  P: "#ff8fab",
+  W: "#ffffff",
+};
+
+const PIXEL_STAR_GRID = [
+  "......k......",
+  ".....kYk.....",
+  ".....kWk.....",
+  "....kWYYk....",
+  ".kkkWYYYYkkk.",
+  "kWWYYYYYYYGGk",
+  ".kWYYYYYYGGk.",
+  "..kYYYYYGGk..",
+  "...kYYYYGk...",
+  "..kYYYkYYGk..",
+  "..kYYk.kGGk..",
+  ".kYYk...kGk..",
+  ".kkk.....kkk.",
+];
+
+const PIXEL_STAR_PALETTE = {
+  k: "#451a03",
+  W: "#fffbeb",
+  Y: "#ffd166",
+  G: "#f59e0b",
+};
+
+const PIXEL_KEY_GRID = [
+  "..kkkkk...........",
+  ".kWYYYYk..........",
+  "kWYYkYYGk.........",
+  "kYYk.kYYkkkkkkkkk.",
+  "kYYk.kYYYYYYYYYYGk",
+  "kYYGkYYGkkkkkkkkGk",
+  ".kGGGGk......kGkGk",
+  "..kkkkk......kGkGk",
+  ".............kk.kk",
+];
+
 function drawHeartShape(cx, cy, size, color) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, size * 0.45);
-  ctx.bezierCurveTo(-size, -size * 0.15, -size * 0.65, -size * 0.95, 0, -size * 0.35);
-  ctx.bezierCurveTo(size * 0.65, -size * 0.95, size, -size * 0.15, 0, size * 0.45);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+  const px = Math.max(1.2, size / 5.5);
+  const pal = {
+    ...PIXEL_HEART_PALETTE,
+    R: color || "#ff3b6b",
+  };
+  drawPixelGrid(PIXEL_HEART_GRID, pal, cx - (11 * px) / 2, cy - (10 * px) / 2, px);
 }
 
 function drawStarShape(cx, cy, outerR, innerR, color) {
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  for (let i = 0; i < 10; i += 1) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const angle = (Math.PI / 5) * i - Math.PI / 2;
-    const x = Math.cos(angle) * r;
-    const y = Math.sin(angle) * r;
-    if (i === 0) {
-      ctx.moveTo(x, y);
-    } else {
-      ctx.lineTo(x, y);
-    }
-  }
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
+  const px = Math.max(1.2, outerR / 6.5);
+  const pal = {
+    ...PIXEL_STAR_PALETTE,
+    Y: color || "#ffd166",
+  };
+  drawPixelGrid(PIXEL_STAR_GRID, pal, cx - (13 * px) / 2, cy - (13 * px) / 2, px);
 }
 
 function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
   ctx.save();
-  ctx.translate(baseX, baseY);
+  ctx.translate(Math.round(baseX), Math.round(baseY));
   ctx.scale(scale, scale);
 
-  // Tronco
-  ctx.fillStyle = "#5a352a";
-  ctx.fillRect(-10, -24, 20, 24);
+  // Sombra nevada no chão
+  ctx.fillStyle = "rgba(8, 5, 18, 0.45)";
+  ctx.fillRect(-52, -4, 104, 8);
 
-  // Camadas da árvore de Natal
+  // Tronco em pixel art com contorno e textura
+  ctx.fillStyle = "#1c0f0a";
+  ctx.fillRect(-14, -26, 28, 26);
+  ctx.fillStyle = "#6b3e26";
+  ctx.fillRect(-10, -24, 20, 24);
+  ctx.fillStyle = "#8c5434";
+  ctx.fillRect(-8, -24, 6, 22);
+  ctx.fillStyle = "#4a2818";
+  ctx.fillRect(4, -24, 6, 24);
+
+  // Camadas pixeladas da árvore (degraus 16-bit com contorno escuro, 3 tons de pinheiro e neve)
   const tiers = [
-    { y: -22, w: 66, h: 46, col: "#14532d" },
-    { y: -56, w: 54, h: 42, col: "#166534" },
-    { y: -88, w: 40, h: 38, col: "#15803d" },
-    { y: -116, w: 26, h: 32, col: "#22c55e" },
+    { bottomY: -20, rows: 11, maxHalf: 62 },
+    { bottomY: -54, rows: 10, maxHalf: 50 },
+    { bottomY: -86, rows: 9, maxHalf: 38 },
+    { bottomY: -114, rows: 8, maxHalf: 24 },
   ];
 
+  const px = 4;
   for (const tier of tiers) {
-    ctx.fillStyle = tier.col;
-    ctx.beginPath();
-    ctx.moveTo(0, tier.y - tier.h);
-    ctx.lineTo(-tier.w, tier.y);
-    ctx.lineTo(tier.w, tier.y);
-    ctx.closePath();
-    ctx.fill();
+    for (let r = 0; r < tier.rows; r += 1) {
+      const progress = r / Math.max(1, tier.rows - 1);
+      const halfW = Math.max(4, Math.round((tier.maxHalf * progress) / px) * px);
+      const y = tier.bottomY - (tier.rows - 1 - r) * px;
 
-    // Neve suave nas pontinhas
-    ctx.strokeStyle = "rgba(235, 248, 255, 0.55)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(-tier.w + 4, tier.y - 1);
-    ctx.lineTo(tier.w - 4, tier.y - 1);
-    ctx.stroke();
+      // Contorno escuro
+      ctx.fillStyle = "#082213";
+      ctx.fillRect(-halfW - px, y, (halfW + px) * 2, px);
+      // Verde escuro base
+      ctx.fillStyle = "#14532d";
+      ctx.fillRect(-halfW, y, halfW * 2, px);
+      // Verde médio à esquerda/centro (iluminação da lua)
+      ctx.fillStyle = "#15803d";
+      ctx.fillRect(-halfW + px, y, Math.max(px, Math.floor((halfW * 1.3) / px) * px), px);
+      // Brilho verde claro nas bordas esquerdas
+      if (halfW >= 12) {
+        ctx.fillStyle = "#22c55e";
+        ctx.fillRect(-halfW + px, y, px * 2, px);
+      }
+
+      // Neve fofa nos cantos inferiores de cada camada
+      if (r >= tier.rows - 2) {
+        ctx.fillStyle = "#e0f2fe";
+        ctx.fillRect(-halfW, y, px * 3, px);
+        ctx.fillRect(halfW - px * 3, y, px * 3, px);
+        if (r === tier.rows - 1 && halfW >= 24) {
+          ctx.fillStyle = "#bae6fd";
+          ctx.fillRect(-Math.floor(halfW * 0.4), y, px * 3, px);
+          ctx.fillRect(Math.floor(halfW * 0.2), y, px * 3, px);
+        }
+      }
+    }
   }
 
-  // Bolinhas / pisca-pisca
+  // Guirlanda dourada pixelada
+  const garlandDots = [
+    [-34, -30], [-22, -26], [-10, -24], [4, -26], [18, -30], [32, -34],
+    [-26, -64], [-14, -60], [-2, -58], [10, -60], [24, -66],
+    [-16, -94], [-4, -90], [8, -92], [18, -96],
+  ];
+  for (const [gx, gy] of garlandDots) {
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(gx - 2, gy - 2, 6, 4);
+    ctx.fillStyle = "#ffd166";
+    ctx.fillRect(gx - 2, gy - 2, 4, 2);
+  }
+
+  // Bolinhas pixeladas piscando
   const ornaments = [
-    { x: -24, y: -34, c: "#ff4d6d" },
-    { x: 18, y: -38, c: "#ffd166" },
-    { x: -6, y: -50, c: "#87f0ff" },
-    { x: -18, y: -70, c: "#ffd166" },
-    { x: 14, y: -74, c: "#ff5c8a" },
-    { x: 0, y: -96, c: "#87f0ff" },
-    { x: -9, y: -112, c: "#ff4d6d" },
-    { x: 9, y: -118, c: "#ffd166" },
+    { x: -30, y: -38, c: "#ff3b6b", hi: "#ffd6e0" },
+    { x: 24, y: -34, c: "#ffd166", hi: "#fffbeb" },
+    { x: -8, y: -44, c: "#38bdf8", hi: "#e0f2fe" },
+    { x: -20, y: -72, c: "#ffd166", hi: "#fffbeb" },
+    { x: 16, y: -74, c: "#ff3b6b", hi: "#ffd6e0" },
+    { x: 2, y: -82, c: "#c084fc", hi: "#f3e8ff" },
+    { x: -12, y: -102, c: "#38bdf8", hi: "#e0f2fe" },
+    { x: 10, y: -106, c: "#ff3b6b", hi: "#ffd6e0" },
+    { x: 0, y: -124, c: "#ffd166", hi: "#fffbeb" },
   ];
 
   ornaments.forEach((orb, idx) => {
-    const twinkle = 0.65 + Math.sin(game.tick * 0.1 + idx * 1.4) * 0.35;
-    ctx.fillStyle = hexToRgba(orb.c, twinkle * 0.35);
-    ctx.beginPath();
-    ctx.arc(orb.x, orb.y, 7.5, 0, Math.PI * 2);
-    ctx.fill();
+    const twinkle = 0.55 + Math.sin(game.tick * 0.1 + idx * 1.35) * 0.4;
+    ctx.fillStyle = hexToRgba(orb.c, twinkle * 0.38);
+    ctx.fillRect(orb.x - 6, orb.y - 6, 12, 12);
+    ctx.fillStyle = "#120c1c";
+    ctx.fillRect(orb.x - 4, orb.y - 4, 8, 8);
     ctx.fillStyle = orb.c;
-    ctx.beginPath();
-    ctx.arc(orb.x, orb.y, 3.6, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(orb.x - 3, orb.y - 3, 6, 6);
+    ctx.fillStyle = orb.hi;
+    ctx.fillRect(orb.x - 2, orb.y - 2, 2, 2);
   });
 
-  // Estrela no topo
-  const starY = -154;
+  // Presentinhos pixelados embaixo da árvore!
+  const miniGifts = [
+    { x: -42, w: 18, h: 14, box: "#e11d48", hi: "#fb7185", rib: "#ffd166" },
+    { x: -22, w: 14, h: 11, box: "#0284c7", hi: "#38bdf8", rib: "#ffffff" },
+    { x: 20, w: 20, h: 15, box: "#7c3aed", hi: "#a78bfa", rib: "#ffd166" },
+  ];
+  for (const g of miniGifts) {
+    ctx.fillStyle = "#120c1c";
+    ctx.fillRect(g.x - 2, -g.h - 2, g.w + 4, g.h + 2);
+    ctx.fillStyle = g.box;
+    ctx.fillRect(g.x, -g.h, g.w, g.h);
+    ctx.fillStyle = g.hi;
+    ctx.fillRect(g.x, -g.h, 4, g.h);
+    ctx.fillStyle = g.rib;
+    ctx.fillRect(g.x + Math.floor(g.w / 2) - 2, -g.h, 4, g.h);
+    ctx.fillRect(g.x, -Math.floor(g.h / 2) - 1, g.w, 3);
+    ctx.fillRect(g.x + Math.floor(g.w / 2) - 4, -g.h - 4, 8, 2);
+  }
+
+  // Estrela de Natal pixelada no topo
+  const starY = -152;
   if (starLit) {
-    const glow = 0.4 + Math.sin(game.tick * 0.1) * 0.2;
+    const glow = 0.36 + Math.sin(game.tick * 0.1) * 0.18;
     ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
     ctx.beginPath();
-    ctx.arc(0, starY, 20, 0, Math.PI * 2);
+    ctx.arc(0, starY, 24, 0, Math.PI * 2);
     ctx.fill();
-    drawStarShape(0, starY, 13, 5.5, "#ffd166");
+    drawStarShape(0, starY, 15, 6, "#ffd166");
   } else {
-    drawStarShape(0, starY, 10, 4.5, "rgba(255, 209, 102, 0.32)");
+    drawStarShape(0, starY, 11, 5, "rgba(255, 209, 102, 0.35)");
   }
 
   ctx.restore();
 }
 
+function drawAurora(level) {
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const ribbons = [
+    { yBase: 72, amp: 18, speed: 0.018, color: level.isBonusChristmas ? "#34d399" : "#38bdf8", alpha: 0.13 },
+    { yBase: 104, amp: 24, speed: 0.013, color: level.isBonusChristmas ? "#fb7185" : "#a78bfa", alpha: 0.11 },
+    { yBase: 54, amp: 14, speed: 0.022, color: "#ffd166", alpha: level.isBonusChristmas ? 0.1 : 0.06 },
+  ];
+
+  for (const r of ribbons) {
+    const step = 12;
+    for (let x = 0; x < WIDTH; x += step) {
+      const wave =
+        Math.sin(x * 0.008 + game.tick * r.speed) * r.amp +
+        Math.cos(x * 0.017 - game.tick * r.speed * 0.7) * (r.amp * 0.45);
+      const y = Math.round(r.yBase + wave);
+      const colH = 38 + Math.round(Math.sin(x * 0.014 + game.tick * 0.02) * 14);
+      const fade = Math.sin((x / WIDTH) * Math.PI);
+      const grad = ctx.createLinearGradient(0, y - colH, 0, y + colH * 0.6);
+      grad.addColorStop(0, "rgba(0,0,0,0)");
+      grad.addColorStop(0.55, hexToRgba(r.color, r.alpha * fade));
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y - colH, step, colH * 1.6);
+    }
+  }
+  ctx.restore();
+}
+
+function drawMountainRange(factor, fillColor, snowColor, peaks) {
+  const offset = -(game.player.x * factor) - game.tick * factor * 0.12;
+  for (const peak of peaks) {
+    const x = wrapX(peak.x + offset, -260, WIDTH + 260);
+    const baseY = 448;
+    const topY = baseY - peak.h;
+
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.moveTo(x - peak.w / 2, baseY);
+    ctx.lineTo(x, topY);
+    ctx.lineTo(x + peak.w / 2, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Neve no cume da montanha (estilo Celeste!)
+    ctx.fillStyle = snowColor;
+    ctx.beginPath();
+    ctx.moveTo(x, topY);
+    ctx.lineTo(x - peak.w * 0.17, topY + peak.h * 0.34);
+    ctx.lineTo(x - peak.w * 0.05, topY + peak.h * 0.26);
+    ctx.lineTo(x + peak.w * 0.04, topY + peak.h * 0.36);
+    ctx.lineTo(x + peak.w * 0.16, topY + peak.h * 0.32);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawPineSilhouette(x, baseY, h, color, snowColor) {
+  const layers = 3;
+  for (let i = 0; i < layers; i += 1) {
+    const ly = baseY - i * (h * 0.27);
+    const lw = (h * 0.42) * (1 - i * 0.24);
+    const lh = h * 0.42;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, ly - lh);
+    ctx.lineTo(x - lw, ly);
+    ctx.lineTo(x + lw, ly);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = snowColor;
+    ctx.fillRect(Math.round(x - lw + 3), Math.round(ly - 2), Math.round((lw - 3) * 2), 2);
+  }
+}
+
+function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
+  const offset = -(game.player.x * factor) - game.tick * factor * 0.22;
+  const baseY = 448;
+
+  for (let idx = 0; idx < houses.length; idx += 1) {
+    const house = houses[idx];
+    const x = Math.round(wrapX(house.x + offset, -200, WIDTH + 120));
+    const topY = baseY - house.h;
+
+    if (house.pine) {
+      drawPineSilhouette(x + house.w / 2, baseY, house.h, wallColor, "rgba(219, 234, 254, 0.22)");
+      continue;
+    }
+
+    // Corpo da casinha
+    ctx.fillStyle = wallColor;
+    ctx.fillRect(x, topY, house.w, house.h);
+
+    // Chaminé com fumacinha pixelada subindo!
+    if (house.chimney) {
+      const cx = x + house.w - 22;
+      const cy = topY - 26;
+      ctx.fillStyle = roofColor;
+      ctx.fillRect(cx, cy, 12, 22);
+      ctx.fillStyle = "#dbeafe";
+      ctx.fillRect(cx - 2, cy, 16, 3);
+
+      for (let s = 0; s < 3; s += 1) {
+        const phase = ((game.tick * 0.025) + s * 0.34 + idx * 0.19) % 1;
+        const sx = cx + 4 + Math.sin(phase * 5 + idx) * 6 + phase * 10;
+        const sy = cy - 4 - phase * 34;
+        const size = 4 + Math.floor(phase * 5);
+        ctx.fillStyle = `rgba(226, 232, 240, ${(1 - phase) * 0.24})`;
+        ctx.fillRect(Math.round(sx), Math.round(sy), size, size);
+      }
+    }
+
+    // Telhado inclinado nevado
+    if (house.pitched) {
+      ctx.fillStyle = roofColor;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, topY + 2);
+      ctx.lineTo(x + house.w / 2, topY - 24);
+      ctx.lineTo(x + house.w + 6, topY + 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.5)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(x - 6, topY + 1);
+      ctx.lineTo(x + house.w / 2, topY - 24);
+      ctx.lineTo(x + house.w + 6, topY + 1);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = "rgba(224, 242, 254, 0.28)";
+      ctx.fillRect(x - 2, topY, house.w + 4, 4);
+    }
+
+    // Janelinhas quentes acesas (amarelo natalino aconchegante!)
+    const cols = Math.max(1, Math.floor((house.w - 18) / 22));
+    const rows = Math.max(1, Math.min(3, Math.floor((house.h - 24) / 28)));
+    for (let r = 0; r < rows; r += 1) {
+      for (let c = 0; c < cols; c += 1) {
+        if ((r + c + idx) % 3 === 2) {
+          continue;
+        }
+        const wx = x + 12 + c * 22;
+        const wy = topY + 14 + r * 26;
+        const warm = (r + c + idx) % 2 === 0;
+        ctx.fillStyle = warm ? "rgba(255, 209, 102, 0.55)" : hexToRgba(level.skyGlow, 0.3);
+        ctx.fillRect(wx, wy, 10, 14);
+        // Cruz da janela
+        ctx.fillStyle = wallColor;
+        ctx.fillRect(wx + 4, wy, 2, 14);
+        ctx.fillRect(wx, wy + 6, 10, 2);
+      }
+    }
+  }
+}
+
 function drawBackground(level) {
+  ctx.imageSmoothingEnabled = false;
+
   const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  gradient.addColorStop(0, level.isBonusChristmas ? "#1d143d" : "#2a1942");
-  gradient.addColorStop(0.55, "#19132e");
-  gradient.addColorStop(1, "#100c1c");
+  gradient.addColorStop(0, level.isBonusChristmas ? "#100c2b" : "#181036");
+  gradient.addColorStop(0.5, "#1f153d");
+  gradient.addColorStop(1, "#120b24");
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Lua cheia natalina
-  const playerX = game.player.x;
-  const moonX = 752 - playerX * 0.03;
-  const moonY = 108 + Math.sin(game.tick * 0.01) * 3;
-  ctx.fillStyle = hexToRgba(level.skyGlow, 0.18);
-  ctx.beginPath();
-  ctx.arc(moonX, moonY, 108, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(255, 248, 224, 0.9)";
-  ctx.beginPath();
-  ctx.arc(moonX, moonY, 32, 0, Math.PI * 2);
-  ctx.fill();
+  // Aurora Boreal natalina no céu!
+  drawAurora(level);
 
-  // Estrelas cintilantes
-  for (let i = 0; i < 38; i += 1) {
-    const x = ((i * 171) + game.tick * 0.22) % WIDTH;
-    const y = (i * 89) % 190;
-    const twinkle = 0.45 + Math.sin(game.tick * 0.05 + i) * 0.45;
-    const size = 1 + (i % 2);
-    ctx.fillStyle = i % 3 === 0 ? `rgba(255, 243, 196, ${twinkle})` : `rgba(214, 228, 255, ${twinkle})`;
-    ctx.fillRect(x, y, size, size);
+  // Estrelas 16-bit (algumas em formato de cruzinha brilhante)
+  for (let i = 0; i < 46; i += 1) {
+    const x = Math.round(((i * 173) + game.tick * 0.14) % WIDTH);
+    const y = (i * 83) % 210;
+    const twinkle = 0.35 + Math.sin(game.tick * 0.06 + i * 1.3) * 0.55;
+    const col = i % 4 === 0 ? `rgba(255, 243, 196, ${twinkle})` : `rgba(219, 234, 254, ${twinkle})`;
+    ctx.fillStyle = col;
+    if (i % 7 === 0) {
+      ctx.fillRect(x - 2, y, 6, 2);
+      ctx.fillRect(x, y - 2, 2, 6);
+    } else {
+      ctx.fillRect(x, y, 2, 2);
+    }
   }
 
-  drawParallaxLayer(level, 0.07, "#161026", [
-    { x: 40, w: 90, h: 120 },
-    { x: 210, w: 60, h: 160 },
-    { x: 360, w: 96, h: 130 },
-    { x: 580, w: 70, h: 180 },
-    { x: 760, w: 110, h: 150 },
-  ]);
-  drawParallaxLayer(level, 0.14, "#221636", [
-    { x: 10, w: 120, h: 84 },
-    { x: 170, w: 150, h: 120 },
-    { x: 390, w: 92, h: 108 },
-    { x: 540, w: 136, h: 132 },
-    { x: 720, w: 120, h: 98 },
-    { x: 888, w: 68, h: 142 },
+  // Lua pixelada com halo e crateras sutis
+  const playerX = game.player.x;
+  const moonX = Math.round(764 - playerX * 0.025);
+  const moonY = Math.round(104 + Math.sin(game.tick * 0.012) * 3);
+  ctx.fillStyle = hexToRgba(level.skyGlow, 0.14);
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, 92, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "rgba(255, 248, 220, 0.22)";
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, 46, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#fef3c7";
+  ctx.beginPath();
+  ctx.arc(moonX, moonY, 30, 0, Math.PI * 2);
+  ctx.fill();
+  // Crateras pixeladas
+  ctx.fillStyle = "#fde68a";
+  ctx.fillRect(moonX - 12, moonY - 8, 8, 6);
+  ctx.fillRect(moonX + 6, moonY + 4, 10, 8);
+  ctx.fillRect(moonX - 6, moonY + 10, 6, 6);
+
+  // Camada 1: Montanhas nevadas ao longe (estilo Celeste)
+  drawMountainRange(0.035, "#191233", "rgba(219, 234, 254, 0.22)", [
+    { x: 110, w: 320, h: 175 },
+    { x: 370, w: 380, h: 215 },
+    { x: 670, w: 340, h: 185 },
+    { x: 960, w: 360, h: 205 },
   ]);
 
-  ctx.fillStyle = "#0b0814";
+  // Camada 2: Cidadezinha natalina e pinheiros ao fundo
+  drawVillageLayer(level, 0.08, "#1b1331", "#281c47", [
+    { x: 20, w: 74, h: 112, pitched: true },
+    { x: 110, w: 54, h: 118, pine: true },
+    { x: 190, w: 86, h: 138, pitched: false },
+    { x: 310, w: 60, h: 104, pine: true },
+    { x: 390, w: 84, h: 124, pitched: true, chimney: true },
+    { x: 520, w: 94, h: 150, pitched: false },
+    { x: 650, w: 56, h: 114, pine: true },
+    { x: 730, w: 92, h: 132, pitched: true, chimney: true },
+    { x: 870, w: 72, h: 120, pitched: false },
+  ]);
+
+  // Camada 3: Telhados próximos com chaminés soltando fumacinha
+  drawVillageLayer(level, 0.15, "#24183d", "#342357", [
+    { x: 40, w: 108, h: 92, pitched: true, chimney: true },
+    { x: 210, w: 68, h: 96, pine: true },
+    { x: 310, w: 118, h: 104, pitched: true, chimney: true },
+    { x: 495, w: 96, h: 86, pitched: false },
+    { x: 640, w: 114, h: 108, pitched: true, chimney: true },
+    { x: 820, w: 70, h: 92, pine: true },
+  ]);
+
+  // Solo escuro ao fundo
+  ctx.fillStyle = "#0b0716";
   ctx.fillRect(0, 448, WIDTH, HEIGHT - 448);
 
   drawSnowflakes();
@@ -1668,32 +1980,16 @@ function drawBackground(level) {
 
 function drawSnowflakes() {
   for (const flake of game.snowflakes) {
+    const fx = Math.round(flake.x);
+    const fy = Math.round(flake.y);
     ctx.fillStyle = hexToRgba(flake.color, flake.alpha);
     if (flake.crystal) {
-      ctx.fillRect(flake.x - flake.size, flake.y - 0.6, flake.size * 2, 1.2);
-      ctx.fillRect(flake.x - 0.6, flake.y - flake.size, 1.2, flake.size * 2);
+      ctx.fillRect(fx - 2, fy, 6, 2);
+      ctx.fillRect(fx, fy - 2, 2, 6);
     } else {
-      ctx.beginPath();
-      ctx.arc(flake.x, flake.y, flake.size * 0.65, 0, Math.PI * 2);
-      ctx.fill();
+      const s = flake.size > 2.6 ? 3 : 2;
+      ctx.fillRect(fx, fy, s, s);
     }
-  }
-}
-
-function drawParallaxLayer(level, factor, color, buildings) {
-  const offset = -(game.player.x * factor) - game.tick * factor * 0.25;
-  for (const building of buildings) {
-    const x = wrapX(building.x + offset, -180, WIDTH + 60);
-    const topY = HEIGHT - building.h;
-    ctx.fillStyle = color;
-    ctx.fillRect(x, topY, building.w, building.h);
-    // Neve fina no topo do prédio
-    ctx.fillStyle = "rgba(235, 246, 255, 0.16)";
-    ctx.fillRect(x, topY, building.w, 3);
-    // Janelas
-    ctx.fillStyle = hexToRgba(level.skyGlow, 0.14);
-    ctx.fillRect(x + 12, topY + 18, 12, 18);
-    ctx.fillRect(x + 32, topY + 42, 10, 16);
   }
 }
 
@@ -1710,45 +2006,36 @@ function wrapX(value, min, max) {
 }
 
 function drawFairyLights(x, y, width) {
-  const colors = ["#ff4d6d", "#ffd166", "#4ade80", "#87f0ff"];
-  const spacing = 22;
-  const count = Math.max(2, Math.floor((width - 12) / spacing));
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-  ctx.lineWidth = 1;
+  const colors = ["#ff3b6b", "#ffd166", "#4ade80", "#38bdf8"];
+  const spacing = 20;
+  const count = Math.max(2, Math.floor((width - 10) / spacing));
+  ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.moveTo(x + 6, y);
   for (let i = 0; i <= count; i += 1) {
     const lx = x + 6 + (i * (width - 12)) / count;
-    const sag = i % 2 === 0 ? 0 : 4;
+    const sag = i % 2 === 0 ? 1 : 5;
     ctx.lineTo(lx, y + sag);
   }
   ctx.stroke();
 
   for (let i = 0; i <= count; i += 1) {
-    const lx = x + 6 + (i * (width - 12)) / count;
-    const ly = y + (i % 2 === 0 ? 2 : 5);
+    const lx = Math.round(x + 6 + (i * (width - 12)) / count);
+    const ly = Math.round(y + (i % 2 === 0 ? 2 : 6));
     const col = colors[(i + Math.floor(x / 17)) % colors.length];
-    const glow = 0.55 + Math.sin(game.tick * 0.08 + i * 1.1) * 0.35;
-    ctx.fillStyle = hexToRgba(col, glow * 0.4);
-    ctx.beginPath();
-    ctx.arc(lx, ly, 4.5, 0, Math.PI * 2);
-    ctx.fill();
+    const glow = 0.55 + Math.sin(game.tick * 0.08 + i * 1.15) * 0.35;
+    ctx.fillStyle = hexToRgba(col, glow * 0.38);
+    ctx.fillRect(lx - 4, ly - 4, 8, 8);
     ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(lx, ly, 2, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.fillRect(lx - 2, ly - 2, 4, 4);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(lx - 1, ly - 1, 1, 1);
   }
 }
 
 function drawLevel(level) {
-  for (const decor of level.decor) {
-    ctx.fillStyle = "#191326";
-    ctx.fillRect(decor.x, HEIGHT - decor.h, decor.w, decor.h);
-    ctx.fillStyle = "rgba(255, 92, 138, 0.12)";
-    ctx.fillRect(decor.x + 10, HEIGHT - decor.h + 12, 12, 22);
-  }
-
-  // Árvore de Natal gigante na Fase 4 Bônus
+  // Árvore de Natal gigante pixelada na Fase 4 Bônus
   if (level.treePos) {
     drawChristmasTree(level.treePos.x, level.treePos.y, 0.94, game.endingUnlocked);
   }
@@ -1785,25 +2072,24 @@ function drawLevel(level) {
   drawGoal(level.goal);
   drawPlayer(getRenderedPlayer());
 
-  // Flashes (com alpha clamped com segurança!)
+  // Flashes
   for (const flash of game.flashes) {
     const ratio = Math.max(0, Math.min(1, flash.life / (flash.maxLife || 24)));
-    ctx.strokeStyle = hexToRgba(flash.color, ratio * 0.9);
+    ctx.strokeStyle = hexToRgba(flash.color, ratio * 0.88);
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(flash.x, flash.y, flash.radius, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // Partículas (círculos e corações)
+  // Partículas pixeladas (quadradinhos brilhantes e corações pixel)
   for (const particle of game.particles) {
     if (particle.shape === "heart") {
       drawHeartShape(particle.x, particle.y, particle.radius * 1.4, particle.color);
     } else {
+      const s = Math.max(2, Math.round(particle.radius * 1.6));
       ctx.fillStyle = particle.color;
-      ctx.beginPath();
-      ctx.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillRect(Math.round(particle.x - s / 2), Math.round(particle.y - s / 2), s, s);
     }
   }
 
@@ -1823,101 +2109,188 @@ function drawLevel(level) {
 }
 
 function drawPlatform(platform) {
-  const level = getLevel();
-  const pulse = 0.16 + Math.sin((game.tick + platform.x) * 0.035) * 0.06;
-  ctx.fillStyle = hexToRgba(level.skyGlow, 0.14 + pulse);
-  ctx.fillRect(platform.x - 3, platform.y - 4, platform.width + 6, 8);
+  const x = Math.round(platform.x);
+  const y = Math.round(platform.y);
+  const w = Math.round(platform.width);
+  const h = Math.round(platform.height);
 
-  // Corpo da plataforma
-  ctx.fillStyle = platform.moving ? "#292248" : "#271b36";
-  ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+  // Contorno escuro 16-bit
+  ctx.fillStyle = "#0e081a";
+  ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
 
-  // Camada de neve fofa no topo!
-  ctx.fillStyle = "#f2f8ff";
-  ctx.fillRect(platform.x, platform.y, platform.width, 5);
-  ctx.fillStyle = "#cfe4ff";
-  ctx.fillRect(platform.x + 6, platform.y + 4, platform.width - 12, 2);
+  if (platform.moving) {
+    // Plataforma mágica de cristal de gelo & ouro (Fase 4)
+    ctx.fillStyle = "#1e3a5f";
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = "#0284c7";
+    ctx.fillRect(x + 2, y + 6, w - 4, h - 8);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(x + 4, y + 8, w - 8, 3);
+    // Runas douradas
+    for (let rx = x + 12; rx < x + w - 12; rx += 22) {
+      ctx.fillStyle = "#ffd166";
+      ctx.fillRect(rx, y + 9, 8, 4);
+    }
+  } else {
+    // Alvenaria pixelada (tijolinhos de pedra escura)
+    ctx.fillStyle = "#261a3b";
+    ctx.fillRect(x, y, w, h);
 
-  // Detalhe lateral luminoso
-  ctx.fillStyle = hexToRgba(platform.moving ? "#87f0ff" : level.skyGlow, 0.24);
-  ctx.fillRect(platform.x + 8, platform.y + 8, platform.width - 16, 3);
+    const brickW = 16;
+    const brickH = 10;
+    for (let by = y + 6; by < y + h - 2; by += brickH) {
+      const rowIdx = Math.floor((by - y) / brickH);
+      const startOffset = (rowIdx % 2) * 8;
+      // Linha horizontal de rejunte
+      ctx.fillStyle = "#170f26";
+      ctx.fillRect(x, by, w, 2);
+      for (let bx = x + startOffset; bx < x + w - 2; bx += brickW) {
+        ctx.fillStyle = "#170f26";
+        ctx.fillRect(bx, by, 2, Math.min(brickH, y + h - by));
+        // Brilho sutil no tijolinho
+        if ((bx + by) % 3 === 0 && bx + 10 < x + w) {
+          ctx.fillStyle = "#352552";
+          ctx.fillRect(bx + 3, by + 3, 6, 3);
+        }
+      }
+    }
 
-  // Pisca-pisca de Natal embaixo das plataformas aéreas!
-  if (platform.height <= 24) {
-    drawFairyLights(platform.x, platform.y + platform.height, platform.width);
+    // Friso de madeira/pedra na base das plataformas aéreas
+    if (h <= 24) {
+      ctx.fillStyle = "#140d21";
+      ctx.fillRect(x, y + h - 3, w, 3);
+    }
+  }
+
+  // Neve fofa ondulada (scalloped 16-bit snowcap!)
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x, y - 2, w, 5);
+  ctx.fillStyle = "#dbeafe";
+  ctx.fillRect(x + 2, y + 2, w - 4, 3);
+  for (let sx = x + 4; sx < x + w - 8; sx += 14) {
+    const drop = (Math.floor(sx / 14) % 2 === 0) ? 4 : 2;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(sx, y + 3, 8, drop);
+    ctx.fillStyle = "#93c5fd";
+    ctx.fillRect(sx + 1, y + 3 + drop, 6, 2);
+  }
+
+  // Pingentes de gelo (icicles) + pisca-piscas nas plataformas aéreas
+  if (h <= 24) {
+    for (let ix = x + 14; ix < x + w - 14; ix += 32) {
+      ctx.fillStyle = "#bae6fd";
+      ctx.fillRect(ix, y + h + 1, 4, 5);
+      ctx.fillStyle = "#e0f2fe";
+      ctx.fillRect(ix + 1, y + h + 6, 2, 4);
+    }
+    drawFairyLights(x, y + h, w);
   }
 }
 
 function drawTrampoline(tramp) {
-  const squishOffset = tramp.squish * 7;
-  const x = tramp.x - tramp.squish * 3;
-  const y = tramp.y + squishOffset;
-  const w = tramp.width + tramp.squish * 6;
-  const h = tramp.height - squishOffset;
+  const squishOffset = Math.round(tramp.squish * 7);
+  const x = Math.round(tramp.x - tramp.squish * 3);
+  const y = Math.round(tramp.y + squishOffset);
+  const w = Math.round(tramp.width + tramp.squish * 6);
+  const h = Math.round(tramp.height - squishOffset);
 
-  // Glow suave
-  ctx.fillStyle = "rgba(255, 209, 102, 0.22)";
-  ctx.fillRect(x - 4, y - 4, w + 8, h + 6);
+  // Brilho dourado suave
+  ctx.fillStyle = "rgba(255, 209, 102, 0.2)";
+  ctx.fillRect(x - 4, y - 6, w + 8, h + 8);
 
-  // Caixa de presente
-  ctx.fillStyle = tramp.box || "#ff4d6d";
+  // Contorno 16-bit
+  ctx.fillStyle = "#180b1f";
+  ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
+
+  // Caixa de presente com sombreamento 3D
+  ctx.fillStyle = tramp.box || "#e11d48";
   ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.fillRect(x, y, 6, h);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
+  ctx.fillRect(x + w - 6, y, 6, h);
 
-  // Fita vertical e horizontal
+  // Tampa superior mais clara
+  ctx.fillStyle = tramp.box || "#e11d48";
+  ctx.fillRect(x - 2, y, w + 4, 7);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillRect(x - 2, y, w + 4, 2);
+
+  // Fitas
   ctx.fillStyle = tramp.ribbon || "#ffd166";
-  ctx.fillRect(x + w / 2 - 4, y, 8, h);
-  ctx.fillRect(x, y + h / 2 - 3, w, 6);
+  ctx.fillRect(x + Math.floor(w / 2) - 4, y, 8, h);
+  ctx.fillRect(x, y + Math.floor(h / 2) - 2, w, 5);
+  ctx.fillStyle = "#fffbeb";
+  ctx.fillRect(x + Math.floor(w / 2) - 2, y, 2, h);
 
-  // Lacinho no topo
-  ctx.beginPath();
-  ctx.ellipse(x + w / 2 - 6, y - 3, 6, 3.5, -0.3, 0, Math.PI * 2);
-  ctx.ellipse(x + w / 2 + 6, y - 3, 6, 3.5, 0.3, 0, Math.PI * 2);
-  ctx.fill();
+  // Lacinho pixelado no topo
+  const mid = x + Math.floor(w / 2);
+  ctx.fillStyle = "#180b1f";
+  ctx.fillRect(mid - 12, y - 8, 24, 8);
+  ctx.fillStyle = tramp.ribbon || "#ffd166";
+  ctx.fillRect(mid - 10, y - 6, 8, 5);
+  ctx.fillRect(mid + 2, y - 6, 8, 5);
+  ctx.fillStyle = "#fffbeb";
+  ctx.fillRect(mid - 2, y - 5, 4, 4);
 
-  // Seta discreta indicando pula-pula
-  const bob = Math.sin(game.tick * 0.14) * 3;
-  ctx.fillStyle = "rgba(255, 245, 200, 0.85)";
-  ctx.beginPath();
-  ctx.moveTo(x + w / 2, y - 16 + bob);
-  ctx.lineTo(x + w / 2 - 6, y - 9 + bob);
-  ctx.lineTo(x + w / 2 + 6, y - 9 + bob);
-  ctx.closePath();
-  ctx.fill();
+  // Setinha pixelada animada indicando pula-pula
+  const bob = Math.round(Math.sin(game.tick * 0.14) * 3);
+  ctx.fillStyle = "#ffd166";
+  ctx.fillRect(mid - 2, y - 20 + bob, 4, 2);
+  ctx.fillRect(mid - 4, y - 18 + bob, 8, 2);
+  ctx.fillRect(mid - 6, y - 16 + bob, 12, 2);
 }
 
 function drawCollectibleHeart(heart) {
   const bob = Math.sin(game.tick * 0.09 + heart.x * 0.05) * 4;
-  const pulse = 1 + Math.sin(game.tick * 0.12 + heart.y) * 0.1;
-  ctx.save();
-  ctx.translate(heart.x, heart.y + bob);
-  ctx.fillStyle = "rgba(255, 92, 138, 0.26)";
+  const pulse = 1 + Math.sin(game.tick * 0.12 + heart.y) * 0.08;
+  const hx = Math.round(heart.x);
+  const hy = Math.round(heart.y + bob);
+  ctx.fillStyle = "rgba(255, 59, 107, 0.24)";
   ctx.beginPath();
-  ctx.arc(0, 0, 14 * pulse, 0, Math.PI * 2);
+  ctx.arc(hx, hy, 15 * pulse, 0, Math.PI * 2);
   ctx.fill();
-  drawHeartShape(0, 2, 10 * pulse, "#ff4d6d");
-  drawHeartShape(-2, -1, 3.5, "#ffd6e0");
-  ctx.restore();
+  drawHeartShape(hx, hy, 10.5 * pulse, "#ff3b6b");
 }
 
 function drawHazard(hazard) {
   const spikeWidth = 18;
   const count = Math.floor(hazard.width / spikeWidth);
   for (let i = 0; i < count; i += 1) {
-    const x = hazard.x + i * spikeWidth;
-    ctx.fillStyle = "#ff4d6d";
+    const x = Math.round(hazard.x + i * spikeWidth);
+    const y = Math.round(hazard.y);
+    const h = Math.round(hazard.height);
+
+    // Contorno escuro cristalino
+    ctx.fillStyle = "#2b0918";
     ctx.beginPath();
-    ctx.moveTo(x, hazard.y + hazard.height);
-    ctx.lineTo(x + spikeWidth / 2, hazard.y);
-    ctx.lineTo(x + spikeWidth, hazard.y + hazard.height);
+    ctx.moveTo(x - 1, y + h);
+    ctx.lineTo(x + spikeWidth / 2, y - 2);
+    ctx.lineTo(x + spikeWidth + 1, y + h);
     ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+
+    // Lado esquerdo brilhante (cristal rosa-gelo)
+    ctx.fillStyle = "#fb7185";
     ctx.beginPath();
-    ctx.moveTo(x + spikeWidth / 2, hazard.y);
-    ctx.lineTo(x + spikeWidth / 2 + 3, hazard.y + 7);
-    ctx.lineTo(x + spikeWidth / 2 - 2, hazard.y + 7);
+    ctx.moveTo(x + 1, y + h);
+    ctx.lineTo(x + spikeWidth / 2, y + 1);
+    ctx.lineTo(x + spikeWidth / 2, y + h);
     ctx.closePath();
     ctx.fill();
+
+    // Lado direito sombreado
+    ctx.fillStyle = "#be123c";
+    ctx.beginPath();
+    ctx.moveTo(x + spikeWidth / 2, y + 1);
+    ctx.lineTo(x + spikeWidth - 1, y + h);
+    ctx.lineTo(x + spikeWidth / 2, y + h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Pontinha brilhante branca
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(x + Math.floor(spikeWidth / 2) - 1, y + 2, 2, 4);
   }
 }
 
@@ -1927,305 +2300,468 @@ function drawCheckpoint(checkpoint) {
   }
 
   const active = game.activeCheckpoint === checkpoint;
-  const pulse = 0.55 + Math.sin(game.tick * 0.08) * 0.25;
-  ctx.fillStyle = active ? `rgba(135, 240, 255, ${0.26 + pulse * 0.16})` : "rgba(135, 240, 255, 0.12)";
-  ctx.fillRect(checkpoint.x, checkpoint.y, checkpoint.width, checkpoint.height);
-  ctx.strokeStyle = active ? "#87f0ff" : "#5c7b8b";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(checkpoint.x, checkpoint.y, checkpoint.width, checkpoint.height);
+  const x = Math.round(checkpoint.x);
+  const y = Math.round(checkpoint.y);
+  const h = Math.round(checkpoint.height);
 
-  // Bandeirinha natalina no topo do checkpoint
-  ctx.fillStyle = "#f4fbff";
-  ctx.fillRect(checkpoint.x + 9, checkpoint.y - 12, 5, 20);
-  ctx.fillStyle = active ? "#ffd166" : "#ff5c8a";
-  ctx.beginPath();
-  ctx.moveTo(checkpoint.x + 14, checkpoint.y - 12);
-  ctx.lineTo(checkpoint.x + 30, checkpoint.y - 4);
-  ctx.lineTo(checkpoint.x + 14, checkpoint.y + 4);
-  ctx.closePath();
-  ctx.fill();
+  // Poste estilo lampião natalino pixelado!
+  ctx.fillStyle = "#120c1c";
+  ctx.fillRect(x + 8, y - 4, 8, h + 4);
+  ctx.fillStyle = "#475569";
+  ctx.fillRect(x + 10, y - 2, 4, h + 2);
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillRect(x + 10, y - 2, 2, h);
+
+  // Base do lampião
+  ctx.fillStyle = "#334155";
+  ctx.fillRect(x + 5, y + h - 6, 14, 6);
+
+  // Lanterna no topo
+  const lanternY = y - 10;
+  if (active) {
+    const glow = 0.35 + Math.sin(game.tick * 0.1) * 0.18;
+    ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
+    ctx.beginPath();
+    ctx.arc(x + 12, lanternY + 4, 22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#120c1c";
+  ctx.fillRect(x + 4, lanternY - 4, 16, 16);
+  ctx.fillStyle = active ? "#ffd166" : "#475569";
+  ctx.fillRect(x + 6, lanternY - 2, 12, 12);
+  if (active) {
+    ctx.fillStyle = "#fffbeb";
+    ctx.fillRect(x + 8, lanternY, 6, 6);
+  }
+  // Chapéuzinho de neve no lampião
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x + 3, lanternY - 6, 18, 3);
+
+  // Bandeirinha lateral
+  ctx.fillStyle = active ? "#4ade80" : "#ff4d6d";
+  ctx.fillRect(x + 16, y + 8, 12, 8);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(x + 18, y + 10, 4, 4);
 }
 
 function drawKey(key) {
-  const bob = Math.sin(game.tick * 0.09) * 5;
-  ctx.save();
-  ctx.translate(key.x, key.y + bob);
+  const bob = Math.round(Math.sin(game.tick * 0.09) * 5);
+  const kx = Math.round(key.x);
+  const ky = Math.round(key.y + bob);
 
   if (key.isStar) {
-    // Estrela de Natal brilhante na Fase 4!
-    const glow = 0.32 + Math.sin(game.tick * 0.12) * 0.16;
+    const glow = 0.34 + Math.sin(game.tick * 0.12) * 0.16;
     ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
     ctx.beginPath();
-    ctx.arc(12, 12, 22, 0, Math.PI * 2);
+    ctx.arc(kx + 12, ky + 12, 24, 0, Math.PI * 2);
     ctx.fill();
-    drawStarShape(12, 12, 15, 6.5, "#ffd166");
-    drawStarShape(12, 12, 7, 3, "#fff9db");
-    ctx.restore();
+    drawStarShape(kx + 12, ky + 12, 15, 6, "#ffd166");
     return;
   }
 
   ctx.fillStyle = hexToRgba(key.color, 0.26);
   ctx.beginPath();
-  ctx.arc(16, 11, 18, 0, Math.PI * 2);
+  ctx.arc(kx + 18, ky + 9, 20, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.fillStyle = key.color;
-  ctx.beginPath();
-  ctx.arc(10, 10, 8, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "#19132e";
-  ctx.beginPath();
-  ctx.arc(10, 10, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = key.color;
-  ctx.fillRect(17, 7, 18, 6);
-  ctx.fillRect(29, 13, 4, 8);
-  ctx.fillRect(23, 13, 4, 5);
-  ctx.restore();
+  const pal = {
+    k: "#26122c",
+    W: "#ffffff",
+    Y: key.color,
+    G: key.color === "#87f0ff" ? "#0284c7" : "#d97706",
+  };
+  drawPixelGrid(PIXEL_KEY_GRID, pal, kx, ky, 2);
 }
 
 function drawGoal(goal) {
+  const gx = Math.round(goal.x);
+  const gy = Math.round(goal.y);
+  const gw = Math.round(goal.width);
+  const gh = Math.round(goal.height);
+
   if (goal.type === "portal") {
+    const unlocked = game.collectedKey;
     const glow = 0.2 + Math.sin(game.tick * 0.09) * 0.08;
-    drawPortalHeatHaze(goal, game.collectedKey ? 0.2 + glow * 0.12 : 0.08);
-    drawChromaticGlow(
-      goal.x + goal.width / 2,
-      goal.y + goal.height / 2,
-      Math.max(goal.width, goal.height) + 22,
-      game.collectedKey ? "#87f0ff" : "#6f68ff",
-      game.collectedKey ? 0.18 + glow * 0.14 : 0.08
-    );
-    ctx.fillStyle = `rgba(135, 240, 255, ${game.collectedKey ? 0.28 + glow : 0.12})`;
-    ctx.fillRect(goal.x - 4, goal.y - 6, goal.width + 8, goal.height + 12);
-    ctx.strokeStyle = game.collectedKey ? "#87f0ff" : "#5c566b";
-    ctx.lineWidth = 4;
-    ctx.strokeRect(goal.x, goal.y, goal.width, goal.height);
-    ctx.fillStyle = game.collectedKey ? "rgba(135, 240, 255, 0.16)" : "#21192e";
-    ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
+
+    if (unlocked) {
+      drawChromaticGlow(gx + gw / 2, gy + gh / 2, Math.max(gw, gh) + 20, "#38bdf8", 0.22 + glow * 0.15);
+    }
+
+    // Arco de pedra pixelado do portal
+    ctx.fillStyle = "#120c1c";
+    ctx.fillRect(gx - 6, gy - 8, gw + 12, gh + 8);
+    ctx.fillStyle = "#3b2c59";
+    ctx.fillRect(gx - 4, gy - 6, gw + 8, gh + 6);
+    // Neve no topo do arco
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(gx - 5, gy - 8, gw + 10, 4);
+
+    // Interior do portal (vórtice pixelado quando aberto!)
+    ctx.fillStyle = unlocked ? "#0c2d48" : "#181126";
+    ctx.fillRect(gx + 2, gy + 2, gw - 4, gh - 2);
+
+    if (unlocked) {
+      const rings = ["#38bdf8", "#818cf8", "#f472b6", "#fef08a"];
+      for (let i = 0; i < 4; i += 1) {
+        const inset = 4 + i * 4;
+        const pulse = Math.round(Math.sin(game.tick * 0.14 - i * 0.9) * 2);
+        ctx.strokeStyle = rings[i];
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gx + inset + pulse, gy + inset, Math.max(4, gw - inset * 2 - pulse * 2), Math.max(6, gh - inset * 2));
+      }
+      // Estrelinha dourada no topo do arco quando aberto
+      drawStarShape(gx + gw / 2, gy - 12, 8, 3.5, "#ffd166");
+    } else {
+      // Cadeadozinho fechado
+      ctx.fillStyle = "#64748b";
+      ctx.fillRect(gx + gw / 2 - 5, gy + gh / 2 - 2, 10, 8);
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(gx + gw / 2 - 3, gy + gh / 2 - 7, 6, 6);
+    }
     return;
   }
 
-  // Resgate natalino: garoto emo sob a árvore!
+  // Resgate natalino: Garoto Emo dentro de um Globo de Neve Mágico!
   const hugging = game.state === "cutscene" && game.cutsceneTimer > 70;
-  drawBoy(goal.x + (hugging ? 34 : 24), goal.y + 68, hugging);
+  drawBoy(gx + (hugging ? 26 : 18), gy + 74, hugging);
 
   if (game.endingUnlocked) {
-    const doorOffset = 30 * game.cageOpenProgress;
-    const glow = 0.22 + Math.sin(game.tick * 0.1) * 0.1;
-    ctx.strokeStyle = "#ffd166";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(goal.x - 6, goal.y - 4, goal.width + 12, goal.height + 6);
-    ctx.fillStyle = `rgba(255, 209, 102, ${glow * (1 - game.cageOpenProgress * 0.5)})`;
-    ctx.fillRect(goal.x - 6, goal.y - 4, goal.width + 12, goal.height + 6);
-
+    const glow = 0.2 + Math.sin(game.tick * 0.1) * 0.1;
     if (game.cageOpenProgress < 0.95) {
-      ctx.fillStyle = "#5c566b";
-      ctx.fillRect(goal.x - 8 - doorOffset, goal.y + 18, 5, 48);
-      ctx.fillRect(goal.x + goal.width + 3 + doorOffset, goal.y + 36, 5, 48);
+      const fade = 1 - game.cageOpenProgress;
+      ctx.strokeStyle = hexToRgba("#ffd166", fade);
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(gx + gw / 2, gy + gh - 56, 54 + game.cageOpenProgress * 22, Math.PI, Math.PI * 2);
+      ctx.stroke();
     }
+    // Base dourada do globo
+    ctx.fillStyle = "#b45309";
+    ctx.fillRect(gx - 4, gy + gh - 8, gw + 8, 8);
+    ctx.fillStyle = `rgba(255, 209, 102, ${0.7 + glow})`;
+    ctx.fillRect(gx, gy + gh - 6, gw, 4);
 
     if (hugging) {
       const heartBob = Math.sin(game.tick * 0.14) * 4;
-      drawHeartShape(goal.x + 38, goal.y + 52 + heartBob, 11, "#ff4d6d");
+      drawHeartShape(gx + 34, gy + 54 + heartBob, 11, "#ff3b6b");
     }
     return;
   }
 
-  // Cela / globo de luzes natalino fechado
-  ctx.fillStyle = "rgba(135, 240, 255, 0.08)";
-  ctx.fillRect(goal.x, goal.y, goal.width, goal.height);
-  ctx.strokeStyle = "#7c88a8";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(goal.x, goal.y, goal.width, goal.height);
-  for (let i = 1; i < 4; i += 1) {
-    const barX = goal.x + i * (goal.width / 4);
-    ctx.beginPath();
-    ctx.moveTo(barX, goal.y);
-    ctx.lineTo(barX, goal.y + goal.height);
-    ctx.stroke();
-  }
-}
+  // Globo de Neve de vidro fechado (16-bit mágico!)
+  const cx = gx + gw / 2;
+  const cy = gy + gh - 46;
+  const r = 46;
 
-// ============================================================================
-// PERSONAGENS (DUDA COM OLHOS CORRIGIDOS + GORRINHO DE NATAL, FELIPE EMO + GORRINHO)
-// ============================================================================
-function drawSantaHat(x, y, width, pomSwing = 0) {
-  // Cone vermelho
-  ctx.fillStyle = "#e63946";
+  ctx.fillStyle = "rgba(186, 230, 253, 0.16)";
   ctx.beginPath();
-  ctx.moveTo(x + 1, y);
-  ctx.lineTo(x + width * 0.42, y - 13);
-  ctx.lineTo(x + width - 1, y);
+  ctx.arc(cx, cy, r, Math.PI, Math.PI * 2);
+  ctx.lineTo(cx + r, gy + gh - 8);
+  ctx.lineTo(cx - r, gy + gh - 8);
   ctx.closePath();
   ctx.fill();
 
-  // Ponta dobrada para trás
+  ctx.strokeStyle = "rgba(186, 230, 253, 0.72)";
+  ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(x + width * 0.35, y - 12);
-  ctx.lineTo(x - 3 + pomSwing * 0.5, y - 5);
-  ctx.lineTo(x + 4, y - 2);
+  ctx.arc(cx, cy, r, Math.PI, Math.PI * 2);
+  ctx.lineTo(cx + r, gy + gh - 8);
+  ctx.lineTo(cx - r, gy + gh - 8);
   ctx.closePath();
-  ctx.fill();
+  ctx.stroke();
 
-  // Barra branca peludinha
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x - 1, y - 3, width + 2, 4);
+  // Reflexo de vidro no globo
+  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+  ctx.fillRect(cx - 28, cy - 26, 6, 14);
+  ctx.fillRect(cx - 22, cy - 34, 8, 5);
 
-  // Pompom branco que balança!
-  ctx.beginPath();
-  ctx.arc(x - 4 + pomSwing * 0.7, y - 5, 3.2, 0, Math.PI * 2);
-  ctx.fill();
+  // Base dourada ornamentada do globo
+  ctx.fillStyle = "#451a03";
+  ctx.fillRect(gx - 6, gy + gh - 10, gw + 12, 10);
+  ctx.fillStyle = "#d97706";
+  ctx.fillRect(gx - 4, gy + gh - 8, gw + 8, 8);
+  ctx.fillStyle = "#ffd166";
+  ctx.fillRect(gx, gy + gh - 6, gw, 3);
 }
 
-function drawPlayer(player) {
+// ============================================================================
+// SPRITES PIXEL ART 16-BIT (DUDA DE OLHOS AZUIS + FELIPE EMO)
+// ============================================================================
+const DUDA_PALETTE = {
+  k: "#140c20", // contorno escuro
+  R: "#dc2626", // gorro vermelho
+  r: "#f87171", // brilho gorro
+  W: "#ffffff", // branco neve / brilho olho / pompom
+  w: "#cbd5e1", // sombra branco
+  H: "#b45309", // cabelo ruivo sombra
+  h: "#ea580c", // cabelo ruivo principal
+  l: "#fb923c", // brilho ruivo
+  S: "#fde2d6", // pele clara
+  s: "#f2bfa8", // pele sombra
+  p: "#fb7185", // bochecha rosada
+  B: "#1d4ed8", // olho azul profundo
+  b: "#38bdf8", // olho azul brilhante!
+  C: "#e11d48", // cachecol vermelho
+  c: "#fb7185", // cachecol brilho
+  J: "#1e1633", // casaco emo escuro
+  j: "#332654", // destaque casaco
+  P: "#ff5c8a", // coração na blusa
+  t: "#2f2442", // botinha
+};
+
+const DUDA_IDLE = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  "..kkWWkRRRRkk.....",
+  "..kWWkRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kklhhhhhlhhk....",
+  ".kHhlhhhhhllhhk...",
+  ".kHhSSSSSSShhhk...",
+  ".kHhSWBSWBSshk....",
+  ".kHhSBbSBbSshk....",
+  ".kHhpSSSSSpSk.....",
+  ".kHHkCCCCCCk......",
+  ".kHHkCcCCCcCk.....",
+  ".kHkkJJPJJJkk.....",
+  ".kHkJJPPPJjJk.....",
+  "..kkJJJPJJjJk.....",
+  "...kJJJJJJjJk.....",
+  "...kJJJJJJJkk.....",
+  "...kJJk..kJJk.....",
+  "...kJJk..kJJk.....",
+  "...kttk..kttk.....",
+  "...kWWk..kWWk.....",
+  "...kkkk..kkkk.....",
+];
+
+const DUDA_BLINK = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  "..kkWWkRRRRkk.....",
+  "..kWWkRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kklhhhhhlhhk....",
+  ".kHhlhhhhhllhhk...",
+  ".kHhSSSSSSShhhk...",
+  ".kHhSSSSSSSshk....",
+  ".kHhSkkSkkSshk....",
+  ".kHhpSSSSSpSk.....",
+  ".kHHkCCCCCCk......",
+  ".kHHkCcCCCcCk.....",
+  ".kHkkJJPJJJkk.....",
+  ".kHkJJPPPJjJk.....",
+  "..kkJJJPJJjJk.....",
+  "...kJJJJJJjJk.....",
+  "...kJJJJJJJkk.....",
+  "...kJJk..kJJk.....",
+  "...kJJk..kJJk.....",
+  "...kttk..kttk.....",
+  "...kWWk..kWWk.....",
+  "...kkkk..kkkk.....",
+];
+
+const DUDA_RUN_A = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  ".kkWWkkRRRRkk.....",
+  ".kWWkRRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kklhhhhhlhhk....",
+  ".kHhlhhhhhllhhk...",
+  "kHHhSSSSSSShhhk...",
+  "kHhhSWBSWBSshk....",
+  "kHhhSBbSBbSshk....",
+  ".kHhpSSSSSpSk.....",
+  "kCCkkCCCCCCk......",
+  "kCckkCcCCCcCk.....",
+  ".kk.kJJPJJJkk.....",
+  "...kJJPPPJjJk.....",
+  "...kJJJPJJjJk.....",
+  "...kJJJJJJjJk.....",
+  "..kJJk....kJJk....",
+  "..kttk.....kJJk...",
+  "..kWWk.....kttk...",
+  "..kkkk.....kWWk...",
+  "...........kkkk...",
+  "..................",
+];
+
+const DUDA_RUN_B = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  "..kkWWkRRRRkk.....",
+  "..kWWkRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kklhhhhhlhhk....",
+  ".kHhlhhhhhllhhk...",
+  "kHHhSSSSSSShhhk...",
+  ".kHhSWBSWBSshk....",
+  ".kHhSBbSBbSshk....",
+  ".kHhpSSSSSpSk.....",
+  ".kCkkCCCCCCk......",
+  ".kCkkCcCCCcCk.....",
+  "..kkJJJPJJJkk.....",
+  "...kJJPPPJjJk.....",
+  "...kJJJPJJjJk.....",
+  "...kJJJJJJjJk.....",
+  "....kJJkkJJk......",
+  "....kJJkkJJk......",
+  "....kttkkttk......",
+  "....kWWkkWWk......",
+  "....kkkkkkkk......",
+  "..................",
+];
+
+const DUDA_JUMP = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  ".kkWWkkRRRRkk.....",
+  ".kWWkRRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kklhhhhhlhhk....",
+  ".kHhlhhhhhllhhk...",
+  "kHHhSSSSSSShhhk...",
+  "kHhhSWBSWBSshk....",
+  "kHhhSBbSBbSshk....",
+  ".kHhpSSSSSpSk.....",
+  "kCCkkCCCCCCk......",
+  "kCckkCcCCCcCk.....",
+  "..kkJJJPJJJkk.....",
+  "..kJJJPPPJjJkk....",
+  "..kkJJJPJJjJkk....",
+  "...kJJJJJJjJk.....",
+  "..kJJk...kJJk.....",
+  "..kttk...kttk.....",
+  "..kWWk...kWWk.....",
+  "..kkkk...kkkk.....",
+  "..................",
+  "..................",
+];
+
+const FELIPE_PALETTE = {
+  k: "#120b1e",
+  R: "#dc2626", // gorro vermelho
+  r: "#f87171", // brilho gorro
+  W: "#ffffff", // pompom / borda gorro
+  w: "#cbd5e1",
+  H: "#14111f", // cabelo preto emo
+  h: "#2b2440", // brilho cabelo preto
+  M: "#e11d48", // mecha vermelha
+  m: "#fb7185",
+  S: "#f3d4c4", // pele
+  s: "#dfbaa6",
+  G: "#7dd3fc", // armação óculos
+  g: "#e0f2fe", // brilho lente
+  E: "#0f172a", // olhos
+  b: "#4a3843", // barbinha
+  L: "#fb7185", // sorriso feliz
+  V: "#16a34a", // cachecol verde
+  Y: "#ffd166", // detalhe dourado cachecol
+  J: "#1b142c", // roupa preta emo
+  j: "#332652",
+  P: "#ff5c8a", // detalhe rosa camiseta
+};
+
+const FELIPE_IDLE = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  "..kkWWkRRRRkk.....",
+  "..kWWkRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kkHHhhHHHHkk....",
+  ".kHHhHHHHHHhHHk...",
+  ".kMHSSSSSSSSHMk...",
+  ".kMmGGkGGkGGmMk...",
+  ".kMkGgEgGgEgkMk...",
+  ".kMkGGkGGkGGkMk...",
+  "..kSSbbbbbbSSk....",
+  "...kSSbbbbSSk.....",
+  "..kkVVVVVVVVkk....",
+  ".kJJVVVVVVYYJJk...",
+  ".kJJJJJPPJJYJJk...",
+  ".kJjJJJPPJJYJJk...",
+  ".kJjJJJPPJJJJJk...",
+  "..kJJJJPPJJJJk....",
+  "..kJJJJJJJJJJk....",
+  "..kJJJk..kJJJk....",
+  "..kJJJk..kJJJk....",
+  "..kJJJk..kJJJk....",
+  "..kjjjk..kjjjk....",
+  "..kkkkk..kkkkk....",
+];
+
+const FELIPE_HAPPY = [
+  "......kkkk........",
+  "....kkRRrrkk......",
+  "..kkWWkRRRRkk.....",
+  "..kWWkRRRRRRk.....",
+  "...kkWWWWWWWWk....",
+  "...kWWWWWWwwwWk...",
+  "..kkHHhhHHHHkk....",
+  ".kHHhHHHHHHhHHk...",
+  ".kMHSSSSSSSSHMk...",
+  ".kMmGGkGGkGGmMk...",
+  ".kMkGgEgGgEgkMk...",
+  ".kMkGGkGGkGGkMk...",
+  "..kSSbLLLLbSSk....",
+  "...kSSbbbbSSk.....",
+  "..kkVVVVVVVVkk....",
+  ".kJJVVVVVVYYJJk...",
+  ".kJJJJJPPJJYJJk...",
+  ".kJjJJJPPJJYJJk...",
+  ".kJjJJJPPJJJJJk...",
+  "..kJJJJPPJJJJk....",
+  "..kJJJJJJJJJJk....",
+  "..kJJJk..kJJJk....",
+  "..kJJJk..kJJJk....",
+  "..kJJJk..kJJJk....",
+  "..kjjjk..kjjjk....",
+  "..kkkkk..kkkkk....",
+];
+
+function drawPlayer(player, customScale = 1) {
   const running = player.grounded && Math.abs(player.vx) > 0.3;
   const airborne = !player.grounded;
-  const cycle = running ? Math.sin(game.tick * 0.42) : Math.sin(game.tick * 0.08);
-  const bob = airborne ? -1.5 : cycle * 1.4;
-  const legSwing = running ? cycle * 4 : 0;
-  const armSwing = running ? cycle * 3 : 0;
-  const fringe = Math.sin(game.tick * 0.16 + player.x * 0.04) * 1.8;
+  const runToggle = Math.floor(game.tick / 7) % 2 === 0;
+  const blink = !airborne && !running && Math.floor(game.tick / 26) % 8 === 0;
+  const bob = airborne ? 0 : Math.sin(game.tick * (running ? 0.42 : 0.08)) * 1.2;
   const squash = player.squashTimer ? (player.squashTimer / 8) * 0.1 : 0;
-  const blink = !airborne && Math.floor(game.tick / 26) % 8 === 0;
 
-  ctx.save();
-  ctx.translate(player.x + player.width / 2, player.y + player.height + bob);
-  ctx.scale((player.facing < 0 ? -1 : 1) * (1 + squash), 1 - squash);
-  ctx.translate(-player.width / 2, -player.height);
-
-  // Cabelo ruivo longo atrás
-  ctx.fillStyle = "#e85d35";
-  ctx.fillRect(4, 10, 8, 22);
-  ctx.fillRect(3, 18, 6 + fringe * 0.25, 14);
-
-  // Corpo / roupinha emo preta
-  ctx.fillStyle = "#16111f";
-  ctx.fillRect(8, 20, 12, 16);
-  // Detalhe de coraçãozinho na blusa
-  ctx.fillStyle = "#ff5c8a";
-  ctx.fillRect(12, 24, 4, 3);
-
-  // Braços
-  ctx.fillStyle = "#16111f";
-  ctx.fillRect(5 - armSwing * 0.15, 22, 4, 12);
-  ctx.fillRect(19 + armSwing * 0.15, 22, 4, 12);
-
-  // Pernas e botinhas
-  ctx.fillStyle = "#16111f";
-  ctx.fillRect(7 - legSwing * 0.25, 36, 5, 16);
-  ctx.fillRect(16 + legSwing * 0.25, 36, 5, 16);
-  ctx.fillStyle = "#2f243d";
-  ctx.fillRect(7 - legSwing * 0.25, 48, 6, 4);
-  ctx.fillRect(16 + legSwing * 0.25, 48, 6, 4);
-
-  // Cachecol natalino fofo
-  ctx.fillStyle = "#ff4d6d";
-  ctx.fillRect(7, 19, 14, 4);
-  ctx.fillRect(6, 22, 4, 7 + fringe * 0.2);
-
-  // Rostinho (y: 6..20)
-  ctx.fillStyle = "#f5d4c8";
-  ctx.fillRect(8, 6, 13, 13);
-
-  // Bochechinhas rosadas
-  ctx.fillStyle = "rgba(255, 110, 140, 0.45)";
-  ctx.fillRect(9, 15, 3, 2);
-  ctx.fillRect(17, 15, 3, 2);
-
-  // Olhos DENTRO do rosto (bug corrigido!)
-  ctx.fillStyle = "#1c1528";
-  if (blink) {
-    ctx.fillRect(11, 13, 3, 1);
-    ctx.fillRect(17, 13, 3, 1);
-  } else {
-    ctx.fillRect(11, 11, 3, 3);
-    ctx.fillRect(17, 11, 3, 3);
-    // Brilho nos olhinhos
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(12, 11, 1, 1);
-    ctx.fillRect(18, 11, 1, 1);
+  let sprite = DUDA_IDLE;
+  if (airborne) {
+    sprite = DUDA_JUMP;
+  } else if (running) {
+    sprite = runToggle ? DUDA_RUN_A : DUDA_RUN_B;
+  } else if (blink) {
+    sprite = DUDA_BLINK;
   }
 
-  // Sorrisinho sutil
-  ctx.fillStyle = "#b86b77";
-  ctx.fillRect(14, 16, 3, 1);
+  const px = 2.25 * customScale;
+  const spriteW = 18 * px;
+  const spriteH = 24 * px;
 
-  // Cabelo ruivo / franja emo por cima
-  ctx.fillStyle = "#ff7b54";
-  ctx.fillRect(5, 3, 18, 7);
-  ctx.fillRect(5, 9, 5, 10);
-  ctx.fillRect(10, 8, 11, 3);
-
-  // Gorrinho de Natal com pompom balançando!
-  drawSantaHat(6, 5, 17, running ? -cycle * 3 : fringe * 0.6);
-
+  ctx.save();
+  ctx.translate(Math.round(player.x + player.width / 2), Math.round(player.y + player.height + bob));
+  ctx.scale((player.facing < 0 ? -1 : 1) * (1 + squash), 1 - squash);
+  drawPixelGrid(sprite, DUDA_PALETTE, -spriteW / 2, -spriteH + 2, px);
   ctx.restore();
 }
 
-function drawBoy(x, y, happy = false) {
-  const bob = Math.sin(game.tick * 0.07) * 1.4;
-
+function drawBoy(x, y, happy = false, customScale = 1) {
+  const bob = Math.sin(game.tick * 0.07) * 1.2;
+  const px = 2.55 * customScale;
+  const sprite = happy ? FELIPE_HAPPY : FELIPE_IDLE;
   ctx.save();
-  ctx.translate(x, y + bob);
-
-  // Corpo emo preto
-  ctx.fillStyle = "#18121f";
-  ctx.fillRect(6, 26, 22, 28);
-  ctx.fillRect(6, 52, 7, 20);
-  ctx.fillRect(21, 52, 7, 20);
-  ctx.fillRect(3, 28, 4, 18);
-  ctx.fillRect(27, 28, 4, 18);
-
-  // Cachecol natalino verde/dourado
-  ctx.fillStyle = "#22c55e";
-  ctx.fillRect(8, 25, 18, 4);
-  ctx.fillStyle = "#ffd166";
-  ctx.fillRect(21, 28, 4, 8);
-
-  // Rosto
-  ctx.fillStyle = "#efcfbf";
-  ctx.fillRect(9, 10, 16, 16);
-
-  // Cabelo preto + mechas vermelhas
-  ctx.fillStyle = "#0d0b12";
-  ctx.fillRect(7, 4, 20, 10);
-  ctx.fillRect(7, 12, 6, 8);
-  ctx.fillRect(21, 12, 6, 8);
-  ctx.fillStyle = "#d64c56";
-  ctx.fillRect(7, 13, 4, 7);
-  ctx.fillRect(23, 13, 4, 7);
-
-  // Óculos (sem piscar sobre lentes)
-  ctx.strokeStyle = "#9ed7ff";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(10, 15, 5, 5);
-  ctx.strokeRect(19, 15, 5, 5);
-  ctx.beginPath();
-  ctx.moveTo(15, 16);
-  ctx.lineTo(19, 16);
-  ctx.stroke();
-
-  ctx.fillStyle = "#050507";
-  ctx.fillRect(12, 17, 2, 2);
-  ctx.fillRect(21, 17, 2, 2);
-
-  // Barba / sorriso feliz quando resgatado
-  ctx.fillStyle = "#3d2f37";
-  ctx.fillRect(12, 23, 10, 2);
-  if (happy) {
-    ctx.fillStyle = "#ff8fab";
-    ctx.fillRect(14, 22, 6, 2);
-  }
-
-  // Detalhe da camiseta emo
-  ctx.fillStyle = "#4b364f";
-  ctx.fillRect(12, 32, 10, 8);
-  ctx.fillStyle = "#ff5c8a";
-  ctx.fillRect(16, 32, 2, 10);
-
-  // Gorrinho de Natal!
-  drawSantaHat(8, 6, 18, Math.sin(game.tick * 0.08) * 1.4);
-
+  ctx.translate(Math.round(x), Math.round(y + bob));
+  drawPixelGrid(sprite, FELIPE_PALETTE, 0, 0, px);
   ctx.restore();
 }
 
@@ -2369,9 +2905,9 @@ function drawMenu() {
   ctx.arc(650, 326, 68, 0, Math.PI * 2);
   ctx.fill();
 
-  drawChristmasTree(WIDTH / 2, 378, 0.72, true);
-  drawPlayer({ x: 294, y: 314, width: 28, height: 52, facing: 1, grounded: true, vx: 2 });
-  drawBoy(632, 298, true);
+  drawChristmasTree(WIDTH / 2, 384, 0.72, true);
+  drawPlayer({ x: 296, y: 318, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.25);
+  drawBoy(622, 290, true, 1.2);
 
   ctx.fillStyle = "#87f0ff";
   ctx.font = "bold 18px Arial";
@@ -2458,12 +2994,12 @@ function drawVictory() {
   ctx.fillText("Você venceu as 4 fases, acendeu a Árvore de Natal e salvou o garoto emo!", WIDTH / 2, 170);
 
   // Cena romântica deles juntinhos ao lado da árvore
-  drawChristmasTree(WIDTH / 2, 336, 0.85, true);
-  drawPlayer({ x: WIDTH / 2 - 80, y: 278, width: 28, height: 52, facing: 1, grounded: true, vx: 0 });
-  drawBoy(WIDTH / 2 + 46, 262, true);
+  drawChristmasTree(WIDTH / 2, 342, 0.84, true);
+  drawPlayer({ x: WIDTH / 2 - 96, y: 286, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.2);
+  drawBoy(WIDTH / 2 + 54, 260, true, 1.15);
   const pulseHeart = 1 + Math.sin(game.tick * 0.1) * 0.14;
-  drawHeartShape(WIDTH / 2 - 66, 250 + Math.sin(game.tick * 0.08) * 3, 9 * pulseHeart, "#ff4d6d");
-  drawHeartShape(WIDTH / 2 + 64, 240 + Math.cos(game.tick * 0.08) * 3, 9 * pulseHeart, "#ff8fab");
+  drawHeartShape(WIDTH / 2 - 82, 242 + Math.sin(game.tick * 0.08) * 3, 9 * pulseHeart, "#ff3b6b");
+  drawHeartShape(WIDTH / 2 + 78, 236 + Math.cos(game.tick * 0.08) * 3, 9 * pulseHeart, "#ff8fab");
 
   ctx.font = "bold 17px Arial";
   ctx.fillStyle = "#ffd166";
