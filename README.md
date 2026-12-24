@@ -1,39 +1,24 @@
-# Emo Rescue — Edição de Natal 🎄❤️
+# Emo Rescue — Edição de Natal
 
-> Mini gamezinhu `<3` feito em `HTML`, `CSS` e `JavaScript`, pronto para rodar no `GitHub Pages`.
+Mini jogo de plataforma 2D feito em `HTML5 Canvas`, `CSS3` e `JavaScript` puro, com interface inspirada nos menus clássicos de RPG (*Kingdom Hearts*), tipografia `Montserrat`, 10 fases artesanais e trilha procedural na `Web Audio API`.
 
-Em **Emo Rescue — Edição de Natal**, você guia a garota ruiva por **4 fases natalinas** (incluindo a **Fase Bônus — Noite de Natal**) cheias de neve brilhante, pisca-piscas, corações coletáveis e presentes pula-pula para salvar o garoto emo e abrir uma cartinha especial de Natal.
+## Destaques
 
-## Destaques da Edição de Natal
-
-- **4 fases** com progressão própria + **Fase 4 (Bônus) — Noite de Natal** com plataformas móveis, presentes trampolim e Árvore de Natal brilhante
-- **12 corações coletáveis** (3 por fase) com título especial ao final
-- **Cartinha de Natal interativa** na tela de vitória (fácil de personalizar no topo de `script.js` em `CHRISTMAS_LETTER`)
-- **Clima natalino estrelado:** neve cintilante, pisca-piscas nas plataformas, gorrinhos de Natal nos personagens e Estrela de Natal
-- **Física aprimorada:** Coyote Time, Jump Buffer, pulo variável e limites de tela
-- **Trilha procedural natalina** (caixinha de música synth-emo) + efeitos sonoros na `Web Audio API`
-- **Controles mobile ergonômicos** (`◀ ▶` na esquerda, `Pular` na direita) e modo tela cheia
+- **10 fases artesanais** distribuídas em **4 biomas** (*Vila de Inverno*, *Aurora Estrelada*, *Catedral Congelada* e *Noite de Natal*)
+- **Menu Principal & Seleção de Fases** inspirados em *Kingdom Hearts* com navegação por teclado (`↑/↓/Enter/Esc`), mouse e toque
+- **Tipografia Montserrat** aplicada na interface e no HUD do jogo
+- **Gráficos 16/32-bit no Canvas:** vitral giratório na tela título, aurora boreal, lanternas flutuantes, arcos de catedral, chaminés com fumaça, cabelo da protagonista com física dinâmica, presentes trampolim, pontes de neve que cedem e Árvore de Natal pixelada
+- **30 corações coletáveis** (3 por fase) com contagem por capítulo
+- **Cartinha de Natal interativa** na tela de vitória (editável em `CHRISTMAS_LETTER` no topo de `script.js`)
+- **Totalmente responsivo + Tela Cheia:** controles touch dedicados em modo retrato e sobreposição flutuante translúcida em modo horizontal/tela cheia
 
 ## Controles
 
-### Desktop
-- `←` / `A` — andar para a esquerda
-- `→` / `D` — andar para a direita
-- `↑` / `W` / `Espaço` — pular
-- `Enter` — começar / abrir cartinha na vitória
-- `P` / `Esc` — pausar
-
-### Mobile
-Use os botões de toque na tela. Para uma experiência melhor, jogue em **modo horizontal** ou ative a **tela cheia**.
-
-## Como rodar
-
-Como o projeto é estático, basta abrir `index.html` no navegador ou publicar diretamente via GitHub Pages.
-
-## Personalizar a cartinha de Natal
-
-Abra `script.js` e edite o objeto `CHRISTMAS_LETTER` logo nas primeiras linhas do arquivo.
+- `←` / `→` ou `A` / `D` — mover
+- `↑` / `W` / `Espaço` — pular (segure para pular mais alto)
+- `R` — reiniciar fase
+- `P` / `Esc` — pausar ou voltar
 
 ## Créditos
 
-Criado com carinho por **Felipe Gardenghi**.
+Criado por **Felipe Gardenghi** para **Duda**.

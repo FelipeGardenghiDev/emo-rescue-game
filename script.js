@@ -1,9 +1,9 @@
 // ============================================================================
-// 💌 CARTINHA DE NATAL (PERSONALIZE AQUI COMO QUISER!)
+// CARTINHA DE NATAL (PERSONALIZE AQUI COMO QUISER)
 // ============================================================================
 const CHRISTMAS_LETTER = {
-  tag: "Feliz Natal • 2026",
-  title: "Para Duda 🎄❤️",
+  tag: "FELIZ NATAL • 2026",
+  title: "Para Duda",
   paragraphs: [
     "Como sempre, meu amô fez o possível e o impossível pra me salvar. Você sempre me dá muita força, um apoio descomunal e faz dos meus dias os melhores que alguém poderia viver.",
     "Já não enxergo mais minha vida sem você, e sou muito muito muito muito feliz por termos cruzado nossos caminhos nessa vida.",
@@ -11,7 +11,7 @@ const CHRISTMAS_LETTER = {
     "Obrigado por ser minha melhor companhia, meu abrigo e o meu melhor presente. Feliz 2º Natal que passamos juntos!!!! (EBA!!!)",
     "Te amo muito, minha gatinha! ❤️",
   ],
-  signature: "Com todo amor, Felipe 🎅❤️",
+  signature: "Com todo amor, Felipe",
 };
 
 // ============================================================================
@@ -19,13 +19,42 @@ const CHRISTMAS_LETTER = {
 // ============================================================================
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
-const muteToggleButton = document.getElementById("mute-toggle");
-const startButton = document.getElementById("start-button");
-const pauseButton = document.getElementById("pause-button");
-const phaseSelect = document.getElementById("phase-select");
-const fullscreenButton = document.getElementById("fullscreen-button");
-const letterButton = document.getElementById("letter-button");
+const stageRoot = document.getElementById("game-stage");
+const mainMenuOverlay = document.getElementById("kh-main-menu");
+const commandList = document.getElementById("kh-command-list");
+const stagePanel = document.getElementById("kh-stage-panel");
+const controlsPanel = document.getElementById("kh-controls-panel");
+const stageGrid = document.getElementById("kh-stage-grid");
+const menuSelectedStageTag = document.getElementById("menu-selected-stage-tag");
+const menuFsTag = document.getElementById("menu-fs-tag");
+const menuAudioTag = document.getElementById("menu-audio-tag");
+
+const stageTopbar = document.getElementById("stage-topbar");
+const topMenuBtn = document.getElementById("top-menu-btn");
+const topRestartBtn = document.getElementById("top-restart-btn");
+const topPauseBtn = document.getElementById("top-pause-btn");
+const topMuteBtn = document.getElementById("top-mute-btn");
+const topFsBtn = document.getElementById("top-fs-btn");
+const mobileFsBtn = document.getElementById("mobile-fs-btn");
+
+const iconPause = document.getElementById("icon-pause");
+const iconPlay = document.getElementById("icon-play");
+const iconVolOn = document.getElementById("icon-vol-on");
+const iconVolOff = document.getElementById("icon-vol-off");
+const iconFsEnter = document.getElementById("icon-fs-enter");
+const iconFsExit = document.getElementById("icon-fs-exit");
+
+const pauseOverlay = document.getElementById("kh-pause-menu");
+const pauseStageInfo = document.getElementById("pause-stage-info");
+const pauseResumeBtn = document.getElementById("pause-resume-btn");
+const pauseRestartBtn = document.getElementById("pause-restart-btn");
+const pauseFsBtn = document.getElementById("pause-fs-btn");
+const pauseMainMenuBtn = document.getElementById("pause-mainmenu-btn");
+
+const victoryActions = document.getElementById("kh-victory-actions");
 const canvasLetterCta = document.getElementById("canvas-letter-cta");
+const victoryMenuBtn = document.getElementById("victory-menu-btn");
+
 const letterModal = document.getElementById("letter-modal");
 const letterTagEl = document.getElementById("letter-tag");
 const letterTitleEl = document.getElementById("letter-title");
@@ -38,17 +67,21 @@ const letterReplayBtn = document.getElementById("letter-replay");
 
 const WIDTH = canvas.width;
 const HEIGHT = canvas.height;
+const FONT = "Montserrat, -apple-system, BlinkMacSystemFont, sans-serif";
+
 const GRAVITY = 0.48;
 const MOVE_SPEED = 4.65;
-const JUMP_SPEED = -11.35;
+const JUMP_SPEED = -11.4;
 const VARIABLE_JUMP_CUT = 0.56;
 const TURN_BOOST = 1.12;
 const GROUND_STOP_FRICTION = 0.56;
 const AIR_STOP_FRICTION = 0.8;
 const COYOTE_FRAMES = 8;
 const JUMP_BUFFER_FRAMES = 8;
-const RESPAWN_LOCK_FRAMES = 20;
+const RESPAWN_LOCK_FRAMES = 18;
 const RESPAWN_DROP_HEIGHT = 18;
+const FALLING_SHAKE_FRAMES = 32;
+const FALLING_RESPAWN_FRAMES = 150;
 const MUSIC_STEP_DURATION = 0.36;
 const FRAME_UNIT = 1000 / 60;
 const MAX_FRAME_MS = 1000 / 24;
@@ -74,70 +107,112 @@ const keys = {
   jumpHeld: false,
 };
 
-const levelMessages = [
-  "Fase 1: atravesse os telhados nevados, colete corações e pegue a chave!",
-  "Fase 2: suba pelo beco de espinhos sob a neve brilhante até o portal!",
-  "Fase 3: passe pela cela das estrelas e abra o portal para a Noite de Natal!",
-  "Fase Bônus 🎄: use os presentes pula-pula, pegue a Estrela de Natal e liberte o garoto!",
-];
+// ============================================================================
+// BIOMAS & 10 FASES ARTESANAIS
+// ============================================================================
+const BIOMES = {
+  village: {
+    label: "Vila de Inverno",
+    accent: "#60a5fa",
+    skyTop: "#08122b",
+    skyMid: "#13224a",
+    skyBot: "#091024",
+    glow: "#93c5fd",
+    mountain: "#101c3d",
+    villageFar: "#121f42",
+    villageNear: "#192a54",
+    roof: "#253b70",
+    brick: "#1e2948",
+    brickLight: "#2e3f6e",
+    brickLine: "#0f172a",
+  },
+  aurora: {
+    label: "Aurora Estrelada",
+    accent: "#34d399",
+    skyTop: "#051428",
+    skyMid: "#0e2948",
+    skyBot: "#09162e",
+    glow: "#6ee7b7",
+    mountain: "#0d223b",
+    villageFar: "#102842",
+    villageNear: "#153352",
+    roof: "#1f4970",
+    brick: "#1b314a",
+    brickLight: "#28486b",
+    brickLine: "#0d1b2a",
+  },
+  cathedral: {
+    label: "Catedral Congelada",
+    accent: "#a78bfa",
+    skyTop: "#0b0d29",
+    skyMid: "#1b1d4a",
+    skyBot: "#0e1029",
+    glow: "#c4b5fd",
+    mountain: "#15173d",
+    villageFar: "#1a1c47",
+    villageNear: "#23255c",
+    roof: "#31337a",
+    brick: "#232247",
+    brickLight: "#343269",
+    brickLine: "#121129",
+  },
+  christmas: {
+    label: "Noite de Natal",
+    accent: "#f5d076",
+    skyTop: "#071129",
+    skyMid: "#14244d",
+    skyBot: "#0b132b",
+    glow: "#f5d076",
+    mountain: "#101e40",
+    villageFar: "#14254d",
+    villageNear: "#1b3263",
+    roof: "#284685",
+    brick: "#212b4d",
+    brickLight: "#314073",
+    brickLine: "#0f162b",
+  },
+};
 
-// ============================================================================
-// FASES (3 CLÁSSICAS ATUALIZADAS + FASE 4 BÔNUS DE NATAL)
-// ============================================================================
 const levels = [
+  // FASE 01 — Introdução suave
   {
     name: "Telhados da Noite",
-    skyGlow: "#ff5c8a",
-    start: { x: 60, y: 386 },
-    checkpoint: {
-      x: 500,
-      y: 206,
-      width: 24,
-      height: 54,
-      spawn: { x: 528, y: 206 },
-      label: "Checkpoint no telhado alto! ❄️",
-    },
-    key: { x: 752, y: 164, color: "#ffd166" },
+    biome: "village",
+    hint: "Atravesse os telhados nevados, colete os corações e pegue a chave.",
+    start: { x: 56, y: 386 },
+    checkpoint: { x: 498, y: 206, width: 24, height: 54, spawn: { x: 526, y: 206 }, label: "Checkpoint no telhado alto" },
+    key: { x: 750, y: 162, color: "#f5d076" },
     goal: { x: 874, y: 318, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l1-h1", x: 175, y: 312 },
-      { id: "l1-h2", x: 360, y: 266 },
-      { id: "l1-h3", x: 700, y: 174 },
+      { id: "l1-h1", x: 180, y: 312 },
+      { id: "l1-h2", x: 364, y: 266 },
+      { id: "l1-h3", x: 702, y: 172 },
     ],
     trampolines: [],
     platforms: [
-      { x: 0, y: 440, width: 240, height: 100 },
-      { x: 120, y: 352, width: 130, height: 18 },
+      { x: 0, y: 440, width: 236, height: 100 },
+      { x: 120, y: 352, width: 132, height: 18 },
       { x: 300, y: 306, width: 136, height: 18 },
-      { x: 492, y: 260, width: 126, height: 18 },
-      { x: 674, y: 214, width: 138, height: 18 },
+      { x: 490, y: 260, width: 128, height: 18 },
+      { x: 672, y: 214, width: 140, height: 18 },
       { x: 830, y: 380, width: 130, height: 160 },
     ],
     hazards: [],
-    decor: [
-      { x: 80, y: 440, w: 70, h: 74 },
-      { x: 260, y: 440, w: 90, h: 112 },
-      { x: 640, y: 440, w: 72, h: 94 },
-    ],
   },
+
+  // FASE 02 — Primeiros cristais de espinho
   {
     name: "Beco dos Espinhos",
-    skyGlow: "#87f0ff",
-    start: { x: 56, y: 376 },
-    checkpoint: {
-      x: 520,
-      y: 238,
-      width: 24,
-      height: 54,
-      spawn: { x: 518, y: 238 },
-      label: "Checkpoint no beco alto! ❄️",
-    },
-    key: { x: 706, y: 196, color: "#87f0ff" },
+    biome: "village",
+    hint: "Desvie dos cristais no chão e alcance a chave no alto do beco.",
+    start: { x: 52, y: 376 },
+    checkpoint: { x: 516, y: 238, width: 24, height: 54, spawn: { x: 514, y: 238 }, label: "Checkpoint no beco alto" },
+    key: { x: 706, y: 194, color: "#93c5fd" },
     goal: { x: 874, y: 224, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l2-h1", x: 218, y: 338 },
-      { id: "l2-h2", x: 374, y: 296 },
-      { id: "l2-h3", x: 766, y: 312 },
+      { id: "l2-h1", x: 220, y: 336 },
+      { id: "l2-h2", x: 376, y: 294 },
+      { id: "l2-h3", x: 766, y: 310 },
     ],
     trampolines: [],
     platforms: [
@@ -155,31 +230,177 @@ const levels = [
       { x: 476, y: 430, width: 110, height: 18 },
       { x: 622, y: 430, width: 122, height: 18 },
     ],
-    decor: [
-      { x: 98, y: 440, w: 60, h: 88 },
-      { x: 274, y: 440, w: 64, h: 120 },
-      { x: 542, y: 440, w: 72, h: 164 },
-      { x: 840, y: 440, w: 54, h: 134 },
+  },
+
+  // FASE 03 — Introdução às plataformas móveis de gelo
+  {
+    name: "Ponte de Gelo",
+    biome: "village",
+    hint: "Use as plataformas móveis de cristal para cruzar o vale congelado.",
+    start: { x: 44, y: 356 },
+    checkpoint: { x: 454, y: 256, width: 24, height: 54, spawn: { x: 456, y: 256 }, label: "Checkpoint da ilha central" },
+    key: { x: 650, y: 158, color: "#f5d076" },
+    goal: { x: 874, y: 258, width: 46, height: 62, type: "portal" },
+    hearts: [
+      { id: "l3-h1", x: 286, y: 312 },
+      { id: "l3-h2", x: 468, y: 204 },
+      { id: "l3-h3", x: 710, y: 256 },
+    ],
+    trampolines: [],
+    platforms: [
+      { x: 0, y: 410, width: 162, height: 130 },
+      { x: 246, baseX: 246, y: 364, baseY: 364, width: 104, height: 18, moving: { axis: "x", range: 52, speed: 0.025, phase: 0 } },
+      { x: 416, y: 310, width: 118, height: 18 },
+      { x: 616, baseX: 616, y: 298, baseY: 298, width: 104, height: 18, moving: { axis: "x", range: 56, speed: 0.026, phase: 1.8 } },
+      { x: 604, y: 208, width: 110, height: 18 },
+      { x: 822, y: 320, width: 138, height: 220 },
+    ],
+    hazards: [
+      { x: 188, y: 442, width: 144, height: 18 },
+      { x: 374, y: 442, width: 162, height: 18 },
+      { x: 580, y: 442, width: 180, height: 18 },
     ],
   },
+
+  // FASE 04 — Escalada vertical sob a Aurora Boreal
+  {
+    name: "Torre dos Sinos",
+    biome: "aurora",
+    hint: "Suba em zigue-zague pela torre sob a aurora para pegar a chave no alto.",
+    start: { x: 48, y: 386 },
+    checkpoint: { x: 480, y: 246, width: 24, height: 54, spawn: { x: 472, y: 246 }, label: "Checkpoint no mirante da torre" },
+    key: { x: 164, y: 120, color: "#6ee7b7" },
+    goal: { x: 874, y: 198, width: 46, height: 62, type: "portal" },
+    hearts: [
+      { id: "l4-h1", x: 332, y: 338 },
+      { id: "l4-h2", x: 256, y: 170 },
+      { id: "l4-h3", x: 668, y: 192 },
+    ],
+    trampolines: [],
+    platforms: [
+      { x: 0, y: 440, width: 196, height: 100 },
+      { x: 246, y: 382, width: 120, height: 18 },
+      { x: 416, y: 300, width: 124, height: 18 },
+      { x: 246, y: 220, width: 118, height: 18 },
+      { x: 118, y: 168, width: 108, height: 18 },
+      { x: 422, y: 166, width: 114, height: 18 },
+      { x: 604, y: 238, width: 124, height: 18 },
+      { x: 816, y: 260, width: 144, height: 280 },
+    ],
+    hazards: [
+      { x: 224, y: 442, width: 162, height: 18 },
+      { x: 430, y: 442, width: 162, height: 18 },
+      { x: 636, y: 442, width: 144, height: 18 },
+    ],
+  },
+
+  // FASE 05 — Introdução dos presentes pula-pula
+  {
+    name: "Jardim dos Presentes",
+    biome: "aurora",
+    hint: "Salte sobre as caixas de presente para alcançar os terraços mais altos.",
+    start: { x: 42, y: 386 },
+    checkpoint: { x: 424, y: 182, width: 24, height: 54, spawn: { x: 446, y: 182 }, label: "Checkpoint no jardim suspenso" },
+    key: { x: 676, y: 116, color: "#f5d076" },
+    goal: { x: 874, y: 238, width: 46, height: 62, type: "portal" },
+    hearts: [
+      { id: "l5-h1", x: 244, y: 278 },
+      { id: "l5-h2", x: 560, y: 210 },
+      { id: "l5-h3", x: 760, y: 170 },
+    ],
+    trampolines: [
+      { x: 226, y: 392, width: 36, height: 26, bounce: -15.3, squish: 0, box: "#e11d48", ribbon: "#f5d076" },
+      { x: 542, y: 342, width: 36, height: 26, bounce: -15.4, squish: 0, box: "#0284c7", ribbon: "#e0f2fe" },
+    ],
+    platforms: [
+      { x: 0, y: 440, width: 162, height: 100 },
+      { x: 192, y: 418, width: 114, height: 18 },
+      { x: 300, y: 236, width: 192, height: 18 },
+      { x: 506, y: 368, width: 112, height: 18 },
+      { x: 622, y: 164, width: 126, height: 18 },
+      { x: 822, y: 300, width: 138, height: 240 },
+    ],
+    hazards: [
+      { x: 334, y: 442, width: 144, height: 18 },
+      { x: 644, y: 442, width: 144, height: 18 },
+    ],
+  },
+
+  // FASE 06 — Plataformas móveis (horizontal + elevador vertical)
+  {
+    name: "Galeria das Estrelas",
+    biome: "aurora",
+    hint: "Sincronize os saltos com o elevador de gelo até a galeria superior.",
+    start: { x: 46, y: 382 },
+    checkpoint: { x: 432, y: 294, width: 24, height: 54, spawn: { x: 442, y: 294 }, label: "Checkpoint da galeria" },
+    key: { x: 696, y: 128, color: "#93c5fd" },
+    goal: { x: 874, y: 218, width: 46, height: 62, type: "portal" },
+    hearts: [
+      { id: "l6-h1", x: 256, y: 320 },
+      { id: "l6-h2", x: 562, y: 196 },
+      { id: "l6-h3", x: 744, y: 258 },
+    ],
+    trampolines: [],
+    platforms: [
+      { x: 0, y: 436, width: 148, height: 104 },
+      { x: 216, baseX: 216, y: 376, baseY: 376, width: 100, height: 18, moving: { axis: "x", range: 46, speed: 0.026, phase: 0 } },
+      { x: 390, y: 348, width: 120, height: 18 },
+      { x: 522, baseX: 522, y: 264, baseY: 264, width: 92, height: 18, moving: { axis: "y", range: 64, speed: 0.024, phase: 0.5 } },
+      { x: 644, y: 176, width: 118, height: 18 },
+      { x: 696, y: 312, width: 96, height: 18 },
+      { x: 822, y: 280, width: 138, height: 260 },
+    ],
+    hazards: [
+      { x: 176, y: 442, width: 180, height: 18 },
+      { x: 400, y: 442, width: 180, height: 18 },
+      { x: 620, y: 442, width: 162, height: 18 },
+    ],
+  },
+
+  // FASE 07 — Introdução às pontes de neve que cedem ao pisar!
+  {
+    name: "Caminho do Vento",
+    biome: "cathedral",
+    hint: "Atenção: as pontes claras de neve cedem logo após pisar, mas voltam depois!",
+    start: { x: 44, y: 366 },
+    checkpoint: { x: 446, y: 248, width: 24, height: 54, spawn: { x: 458, y: 248 }, label: "Checkpoint da pedra firme" },
+    key: { x: 690, y: 168, color: "#c4b5fd" },
+    goal: { x: 874, y: 238, width: 46, height: 62, type: "portal" },
+    hearts: [
+      { id: "l7-h1", x: 242, y: 320 },
+      { id: "l7-h2", x: 356, y: 278 },
+      { id: "l7-h3", x: 604, y: 214 },
+    ],
+    trampolines: [],
+    platforms: [
+      { x: 0, y: 420, width: 146, height: 120 },
+      { x: 188, y: 368, width: 96, height: 18, falling: true },
+      { x: 312, y: 326, width: 92, height: 18, falling: true },
+      { x: 426, y: 302, width: 112, height: 18 },
+      { x: 564, y: 262, width: 88, height: 18, falling: true },
+      { x: 662, y: 218, width: 108, height: 18 },
+      { x: 820, y: 300, width: 140, height: 240 },
+    ],
+    hazards: [
+      { x: 170, y: 442, width: 198, height: 18 },
+      { x: 406, y: 442, width: 180, height: 18 },
+      { x: 620, y: 442, width: 162, height: 18 },
+    ],
+  },
+
+  // FASE 08 — Cela das Estrelas (clássica elevada)
   {
     name: "Cela das Estrelas",
-    skyGlow: "#ff9b54",
+    biome: "cathedral",
+    hint: "Suba até o checkpoint seguro, pegue a chave e salte sobre os cristais.",
     start: { x: 48, y: 384 },
-    checkpoint: {
-      x: 384,
-      y: 180,
-      width: 24,
-      height: 54,
-      spawn: { x: 386, y: 180 },
-      label: "Checkpoint seguro no topo! ❄️",
-    },
-    key: { x: 454, y: 184, color: "#ff5c8a" },
+    checkpoint: { x: 384, y: 180, width: 24, height: 54, spawn: { x: 386, y: 180 }, label: "Checkpoint no alto da cela" },
+    key: { x: 454, y: 184, color: "#fb7185" },
     goal: { x: 868, y: 198, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l3-h1", x: 242, y: 244 },
-      { id: "l3-h2", x: 582, y: 226 },
-      { id: "l3-h3", x: 730, y: 176 },
+      { id: "l8-h1", x: 242, y: 244 },
+      { id: "l8-h2", x: 582, y: 226 },
+      { id: "l8-h3", x: 730, y: 176 },
     ],
     trampolines: [],
     platforms: [
@@ -200,52 +421,66 @@ const levels = [
       { x: 572, y: 270, width: 36, height: 18 },
       { x: 720, y: 220, width: 36, height: 18 },
     ],
-    decor: [
-      { x: 92, y: 440, w: 70, h: 104 },
-      { x: 354, y: 440, w: 88, h: 150 },
-      { x: 610, y: 440, w: 62, h: 128 },
-      { x: 760, y: 440, w: 64, h: 172 },
+  },
+
+  // FASE 09 — Catedral de Inverno (combinação completa!)
+  {
+    name: "Catedral de Inverno",
+    biome: "cathedral",
+    hint: "Combine presente trampolim, ponte de neve e elevador até o último portal.",
+    start: { x: 42, y: 386 },
+    checkpoint: { x: 382, y: 176, width: 24, height: 54, spawn: { x: 404, y: 176 }, label: "Checkpoint da nave central" },
+    key: { x: 670, y: 116, color: "#f5d076" },
+    goal: { x: 874, y: 198, width: 46, height: 62, type: "portal" },
+    hearts: [
+      { id: "l9-h1", x: 214, y: 272 },
+      { id: "l9-h2", x: 546, y: 204 },
+      { id: "l9-h3", x: 726, y: 240 },
+    ],
+    trampolines: [
+      { x: 196, y: 390, width: 36, height: 26, bounce: -15.3, squish: 0, box: "#7c3aed", ribbon: "#f5d076" },
+    ],
+    platforms: [
+      { x: 0, y: 440, width: 136, height: 100 },
+      { x: 164, y: 416, width: 102, height: 18 },
+      { x: 260, y: 230, width: 204, height: 18 },
+      { x: 500, y: 254, width: 92, height: 18, falling: true },
+      { x: 626, baseX: 626, y: 224, baseY: 224, width: 92, height: 18, moving: { axis: "y", range: 58, speed: 0.025, phase: 0 } },
+      { x: 626, y: 164, width: 108, height: 18 },
+      { x: 816, y: 260, width: 144, height: 280 },
+    ],
+    hazards: [
+      { x: 294, y: 442, width: 180, height: 18 },
+      { x: 510, y: 442, width: 252, height: 18 },
+      { x: 320, y: 212, width: 36, height: 18 },
     ],
   },
+
+  // FASE 10 — Gran Finale: Noite de Natal!
   {
-    name: "Noite de Natal 🎄",
-    skyGlow: "#ffd166",
+    name: "Noite de Natal",
+    biome: "christmas",
+    hint: "Pegue a Estrela de Natal no topo para quebrar o globo de neve e libertar o garoto!",
     isBonusChristmas: true,
     start: { x: 42, y: 386 },
-    checkpoint: {
-      x: 306,
-      y: 176,
-      width: 24,
-      height: 54,
-      spawn: { x: 334, y: 176 },
-      label: "Checkpoint das Luzes de Natal! 🎄",
-    },
-    key: { x: 564, y: 92, color: "#ffd166", isStar: true },
+    checkpoint: { x: 298, y: 176, width: 24, height: 54, spawn: { x: 326, y: 176 }, label: "Checkpoint das Luzes de Natal" },
+    key: { x: 564, y: 92, color: "#f5d076", isStar: true },
     goal: { x: 794, y: 118, width: 84, height: 142, type: "rescue" },
     treePos: { x: 896, y: 260 },
     hearts: [
-      { id: "l4-h1", x: 252, y: 290 },
-      { id: "l4-h2", x: 516, y: 192 },
-      { id: "l4-h3", x: 686, y: 244 },
+      { id: "l10-h1", x: 252, y: 286 },
+      { id: "l10-h2", x: 516, y: 192 },
+      { id: "l10-h3", x: 686, y: 244 },
     ],
     trampolines: [
-      { x: 242, y: 384, width: 36, height: 26, bounce: -15.2, squish: 0, ribbon: "#ffd166", box: "#ff4d6d" },
-      { x: 676, y: 334, width: 36, height: 26, bounce: -15.4, squish: 0, ribbon: "#ff5c8a", box: "#22c55e" },
+      { x: 242, y: 384, width: 36, height: 26, bounce: -15.2, squish: 0, ribbon: "#f5d076", box: "#e11d48" },
+      { x: 676, y: 334, width: 36, height: 26, bounce: -15.4, squish: 0, ribbon: "#fb7185", box: "#16a34a" },
     ],
     platforms: [
       { x: 0, y: 440, width: 165, height: 100 },
       { x: 198, y: 410, width: 118, height: 18 },
-      { x: 290, y: 230, width: 132, height: 18 },
-      {
-        x: 516,
-        baseX: 516,
-        y: 240,
-        baseY: 240,
-        width: 112,
-        height: 18,
-        dx: 0,
-        moving: { axis: "x", range: 54, speed: 0.024, phase: 0 },
-      },
+      { x: 288, y: 230, width: 134, height: 18 },
+      { x: 516, baseX: 516, y: 240, baseY: 240, width: 112, height: 18, moving: { axis: "x", range: 54, speed: 0.024, phase: 0 } },
       { x: 520, y: 140, width: 116, height: 18 },
       { x: 644, y: 360, width: 100, height: 18 },
       { x: 742, y: 260, width: 218, height: 280 },
@@ -254,15 +489,10 @@ const levels = [
       { x: 344, y: 440, width: 126, height: 18 },
       { x: 500, y: 440, width: 126, height: 18 },
     ],
-    decor: [
-      { x: 86, y: 440, w: 68, h: 98 },
-      { x: 392, y: 440, w: 80, h: 146 },
-      { x: 626, y: 440, w: 66, h: 118 },
-    ],
   },
 ];
 
-const TOTAL_HEARTS = levels.reduce((sum, lvl) => sum + (lvl.hearts ? lvl.hearts.length : 0), 0);
+const TOTAL_HEARTS = levels.reduce((sum, lvl) => sum + lvl.hearts.length, 0);
 
 const game = {
   state: "menu",
@@ -273,6 +503,7 @@ const game = {
   flashes: [],
   particles: [],
   snowflakes: [],
+  skyLanterns: [],
   messageTimer: 0,
   message: "",
   player: createPlayer(getSpawnPoint(levels[0].start)),
@@ -285,13 +516,16 @@ const game = {
   runStartTime: 0,
   runElapsedSec: 0,
   activeCheckpoint: null,
-  pauseLabel: "",
   screenShake: 0,
   selectedMenuLevel: 0,
+  menuCursorIndex: 0,
+  activeSubpanel: null,
+  pseudoFullscreen: false,
   frameDelta: 1,
   transitionTimer: 0,
   transitionTargetLevel: 0,
   transitionText: "",
+  transitionBiome: "",
   cutsceneTimer: 0,
   cutsceneStage: 0,
   cutsceneTargetX: 0,
@@ -300,13 +534,11 @@ const game = {
 };
 
 function getSpawnPoint(start) {
-  return {
-    x: start.x,
-    y: start.y - RESPAWN_DROP_HEIGHT,
-  };
+  return { x: start.x, y: start.y - RESPAWN_DROP_HEIGHT };
 }
 
 function createPlayer(start) {
+  const hairNodes = Array.from({ length: 4 }, () => ({ x: start.x + 10, y: start.y + 18 }));
   return {
     x: start.x,
     y: start.y,
@@ -321,8 +553,10 @@ function createPlayer(start) {
     coyoteTimer: 0,
     jumpBufferTimer: 0,
     squashTimer: 0,
+    boostTrailTimer: 0,
     facing: 1,
     standingPlatform: null,
+    hairNodes,
   };
 }
 
@@ -337,6 +571,26 @@ function getLevel() {
   return levels[getRenderLevelIndex()];
 }
 
+function getBiome(level = getLevel()) {
+  return BIOMES[level.biome] || BIOMES.village;
+}
+
+function resetDynamicPlatforms(level) {
+  for (const p of level.platforms) {
+    if (p.moving) {
+      p.x = p.baseX;
+      p.y = p.baseY;
+      p.dx = 0;
+      p.dy = 0;
+    }
+    if (p.falling) {
+      p.fallState = "solid";
+      p.fallTimer = 0;
+      p.fallOffset = 0;
+    }
+  }
+}
+
 function clearLevelProgress() {
   game.collectedKey = false;
   game.endingUnlocked = false;
@@ -346,6 +600,7 @@ function clearLevelProgress() {
 
 function spawnPlayer() {
   const level = getLevel();
+  resetDynamicPlatforms(level);
   const spawnBase = game.activeCheckpoint ? game.activeCheckpoint.spawn : level.start;
   const spawn = getSpawnPoint(spawnBase);
   game.player = createPlayer(spawn);
@@ -356,17 +611,19 @@ function spawnPlayer() {
 function enterLevel() {
   clearLevelProgress();
   spawnPlayer();
-  game.message = levelMessages[game.levelIndex];
-  game.messageTimer = 210;
+  const lvl = getLevel();
+  game.message = `Fase ${String(game.levelIndex + 1).padStart(2, "0")}: ${lvl.hint}`;
+  game.messageTimer = 220;
 }
 
-function startGame() {
+function startGame(stageIndex = game.selectedMenuLevel) {
   ensureAudioReady();
   closeChristmasLetter();
+  closeSubpanels();
+  game.selectedMenuLevel = stageIndex;
   game.state = "playing";
-  game.levelIndex = game.selectedMenuLevel;
+  game.levelIndex = stageIndex;
   game.deaths = 0;
-  game.collectedHearts = new Set();
   game.floatingTexts = [];
   game.flashes = [];
   game.particles = [];
@@ -379,12 +636,24 @@ function startGame() {
   updateUiState();
 }
 
+function returnToMainMenu() {
+  closeChristmasLetter();
+  closeSubpanels();
+  game.state = "menu";
+  game.screenShake = 0;
+  keys.left = false;
+  keys.right = false;
+  keys.jump = false;
+  keys.jumpHeld = false;
+  playSound("menu-cancel");
+  updateUiState();
+}
+
 function restartLevel() {
   if (game.state === "menu") {
-    startGame();
+    startGame(game.selectedMenuLevel);
     return;
   }
-
   closeChristmasLetter();
   game.state = "playing";
   game.flashes = [];
@@ -400,17 +669,15 @@ function togglePause() {
     closeChristmasLetter();
     return;
   }
-
   if (game.state === "playing") {
     game.state = "paused";
-    game.pauseLabel = "Pausado";
+    playSound("menu-move");
     updateUiState();
     return;
   }
-
   if (game.state === "paused") {
     game.state = "playing";
-    game.pauseLabel = "";
+    playSound("menu-confirm");
     updateUiState();
   }
 }
@@ -419,8 +686,9 @@ function startLevelTransition(nextLevelIndex) {
   game.state = "transition";
   game.transitionTimer = 0;
   game.transitionTargetLevel = nextLevelIndex;
-  game.transitionText = `Fase ${nextLevelIndex + 1}: ${levels[nextLevelIndex].name}`;
-  game.pauseLabel = "";
+  const target = levels[nextLevelIndex];
+  game.transitionText = `FASE ${String(nextLevelIndex + 1).padStart(2, "0")} — ${target.name.toUpperCase()}`;
+  game.transitionBiome = (BIOMES[target.biome] || BIOMES.village).label.toUpperCase();
   updateUiState();
 }
 
@@ -443,8 +711,8 @@ function addFlash(x, y, color, radius = 12, life = 24) {
   game.flashes.push({ x, y, color, radius, life, maxLife: life });
 }
 
-function addFloatingText(x, y, text, color = "#ff5c8a") {
-  game.floatingTexts.push({ x, y, text, color, life: 48, maxLife: 48 });
+function addFloatingText(x, y, text, color = "#fb7185") {
+  game.floatingTexts.push({ x, y, text, color, life: 46, maxLife: 46 });
 }
 
 function addParticles(x, y, color, amount, power, shape = "circle") {
@@ -456,7 +724,7 @@ function addParticles(x, y, color, amount, power, shape = "circle") {
       y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed - Math.random() * 0.9,
-      radius: shape === "heart" ? 4.2 + Math.random() * 2.5 : 2 + Math.random() * 3,
+      radius: shape === "heart" ? 4.2 + Math.random() * 2.2 : 2 + Math.random() * 2.8,
       life: 28 + Math.floor(Math.random() * 18),
       color,
       shape,
@@ -470,15 +738,15 @@ function addParticles(x, y, color, amount, power, shape = "circle") {
 function getRunTitle() {
   const hearts = game.collectedHearts.size;
   if (hearts >= TOTAL_HEARTS && game.deaths === 0) {
-    return "Lenda Natalina Perfeita 👑🎄";
+    return "Resgate Perfeito de Natal";
   }
   if (hearts >= TOTAL_HEARTS) {
-    return "Coração Completo do Natal 💖✨";
+    return "Coração Completo do Natal";
   }
   if (hearts >= Math.ceil(TOTAL_HEARTS / 2)) {
-    return "Heroína Oficial do Natal 🎅❤️";
+    return "Heroína da Noite de Natal";
   }
-  return "Salvadora da Noite Estrelada ✨";
+  return "Salvadora da Noite de Inverno";
 }
 
 function formatDuration(totalSeconds) {
@@ -491,10 +759,7 @@ function formatDuration(totalSeconds) {
 }
 
 function populateChristmasLetter() {
-  if (!letterModal) {
-    return;
-  }
-
+  if (!letterModal) return;
   letterTagEl.textContent = CHRISTMAS_LETTER.tag;
   letterTitleEl.textContent = CHRISTMAS_LETTER.title;
   letterBodyEl.innerHTML = "";
@@ -503,14 +768,13 @@ function populateChristmasLetter() {
     p.textContent = paragraph;
     letterBodyEl.appendChild(p);
   }
-
   letterSignatureEl.textContent = CHRISTMAS_LETTER.signature;
 
   letterStatsEl.innerHTML = "";
   const pills = [
-    { text: `❤️ ${game.collectedHearts.size}/${TOTAL_HEARTS} corações`, gold: true },
-    { text: `⏱️ ${formatDuration(game.runElapsedSec)}`, gold: false },
-    { text: `✨ ${getRunTitle()}`, gold: true },
+    { text: `Corações: ${game.collectedHearts.size} / ${TOTAL_HEARTS}`, gold: true },
+    { text: `Tempo: ${formatDuration(game.runElapsedSec)}`, gold: false },
+    { text: getRunTitle(), gold: true },
   ];
   for (const pill of pills) {
     const span = document.createElement("span");
@@ -521,9 +785,7 @@ function populateChristmasLetter() {
 }
 
 function openChristmasLetter() {
-  if (!letterModal) {
-    return;
-  }
+  if (!letterModal) return;
   ensureAudioReady();
   populateChristmasLetter();
   letterModal.hidden = false;
@@ -533,21 +795,143 @@ function openChristmasLetter() {
 }
 
 function closeChristmasLetter() {
-  if (!letterModal) {
-    return;
-  }
+  if (!letterModal) return;
   letterModal.hidden = true;
   game.letterOpen = false;
   updateUiState();
 }
 
 // ============================================================================
-// ÁUDIO PROCEDURAL (CAIXINHA DE MÚSICA NATALINA + SYNTH EMO)
+// MENU KINGDOM HEARTS — SUBPAINÉIS, GRID DAS 10 FASES & FULLSCREEN
 // ============================================================================
-function ensureAudioReady() {
-  if (!AudioContextClass) {
+function renderStageGrid() {
+  if (!stageGrid) return;
+  stageGrid.innerHTML = "";
+
+  levels.forEach((lvl, idx) => {
+    const biome = BIOMES[lvl.biome] || BIOMES.village;
+    const found = lvl.hearts.filter((h) => game.collectedHearts.has(h.id)).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `kh-stage-card${idx === game.selectedMenuLevel ? " is-current" : ""}`;
+    btn.style.setProperty("--stage-accent", biome.accent);
+    btn.innerHTML = `
+      <div>
+        <div class="kh-stage-num">FASE ${String(idx + 1).padStart(2, "0")}</div>
+        <div class="kh-stage-name">${lvl.name}</div>
+        <div class="kh-stage-biome">${biome.label}</div>
+      </div>
+      <div class="kh-stage-hearts">${found}/${lvl.hearts.length} ♥</div>
+    `;
+    btn.addEventListener("mouseenter", () => {
+      game.selectedMenuLevel = idx;
+      playSound("menu-move");
+      updateUiState();
+    });
+    btn.addEventListener("click", () => {
+      playSound("menu-confirm");
+      startGame(idx);
+    });
+    stageGrid.appendChild(btn);
+  });
+}
+
+function openSubpanel(panelName) {
+  game.activeSubpanel = panelName;
+  if (stagePanel) stagePanel.hidden = panelName !== "stages";
+  if (controlsPanel) controlsPanel.hidden = panelName !== "controls";
+  if (panelName === "stages") {
+    renderStageGrid();
+  }
+  playSound("menu-confirm");
+}
+
+function closeSubpanels() {
+  game.activeSubpanel = null;
+  if (stagePanel) stagePanel.hidden = true;
+  if (controlsPanel) controlsPanel.hidden = true;
+}
+
+function isFullscreenActive() {
+  return Boolean(document.fullscreenElement) || game.pseudoFullscreen;
+}
+
+async function toggleFullscreen() {
+  ensureAudioReady();
+  const target = stageRoot || document.documentElement;
+
+  if (document.fullscreenElement) {
+    try {
+      await document.exitFullscreen();
+    } catch {
+      // ignore
+    }
+    game.pseudoFullscreen = false;
+    stageRoot?.classList.remove("is-pseudo-fullscreen");
+    updateUiState();
     return;
   }
+
+  if (game.pseudoFullscreen) {
+    game.pseudoFullscreen = false;
+    stageRoot?.classList.remove("is-pseudo-fullscreen");
+    updateUiState();
+    return;
+  }
+
+  if (target && target.requestFullscreen && document.fullscreenEnabled) {
+    try {
+      await target.requestFullscreen();
+      if (screen.orientation && screen.orientation.lock) {
+        screen.orientation.lock("landscape").catch(() => {});
+      }
+      updateUiState();
+      return;
+    } catch {
+      // fallback abaixo
+    }
+  }
+
+  // Fallback elegante para iOS Safari e webviews
+  game.pseudoFullscreen = true;
+  stageRoot?.classList.add("is-pseudo-fullscreen");
+  updateUiState();
+}
+
+function getMenuItems() {
+  return Array.from(commandList ? commandList.querySelectorAll(".kh-cmd-item") : []);
+}
+
+function setMenuCursor(index) {
+  const items = getMenuItems();
+  if (!items.length) return;
+  game.menuCursorIndex = ((index % items.length) + items.length) % items.length;
+  items.forEach((el, idx) => el.classList.toggle("is-selected", idx === game.menuCursorIndex));
+}
+
+function executeMenuAction(action) {
+  if (action === "new-game") {
+    playSound("menu-confirm");
+    startGame(0);
+  } else if (action === "select-stage") {
+    openSubpanel("stages");
+  } else if (action === "fullscreen") {
+    playSound("menu-confirm");
+    toggleFullscreen();
+  } else if (action === "mute") {
+    game.muted = !game.muted;
+    applyMuteState();
+    playSound("menu-move");
+  } else if (action === "controls") {
+    openSubpanel("controls");
+  }
+}
+
+// ============================================================================
+// ÁUDIO PROCEDURAL (CAIXINHA DE MÚSICA NATALINA + SONS CLÁSSICOS DE MENU)
+// ============================================================================
+function ensureAudioReady() {
+  if (!AudioContextClass) return;
 
   if (!audioContext) {
     audioContext = new AudioContextClass();
@@ -581,62 +965,40 @@ function ensureAudioReady() {
 }
 
 function createNoiseBuffer() {
-  if (!audioContext) {
-    return null;
-  }
-
+  if (!audioContext) return null;
   const length = Math.max(1, Math.floor(audioContext.sampleRate * 0.16));
   const buffer = audioContext.createBuffer(1, length, audioContext.sampleRate);
   const data = buffer.getChannelData(0);
-
-  for (let index = 0; index < length; index += 1) {
-    data[index] = (Math.random() * 2 - 1) * 0.3;
+  for (let i = 0; i < length; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * 0.3;
   }
-
   return buffer;
 }
 
-function playTone({
-  type = "sine",
-  frequency = 440,
-  frequencyEnd = frequency,
-  duration = 0.18,
-  gain = 0.06,
-  delay = 0,
-  bus = "sfx",
-}) {
-  if (!audioContext) {
-    return;
-  }
-
+function playTone({ type = "sine", frequency = 440, frequencyEnd = frequency, duration = 0.18, gain = 0.06, delay = 0, bus = "sfx" }) {
+  if (!audioContext) return;
   const now = audioContext.currentTime + delay;
-  const oscillator = audioContext.createOscillator();
+  const osc = audioContext.createOscillator();
   const gainNode = audioContext.createGain();
 
-  oscillator.type = type;
-  oscillator.frequency.setValueAtTime(frequency, now);
-  oscillator.frequency.exponentialRampToValueAtTime(Math.max(1, frequencyEnd), now + duration);
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency, now);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(1, frequencyEnd), now + duration);
 
   gainNode.gain.setValueAtTime(0.0001, now);
-  gainNode.gain.exponentialRampToValueAtTime(gain, now + 0.018);
+  gainNode.gain.exponentialRampToValueAtTime(gain, now + 0.016);
   gainNode.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-  oscillator.connect(gainNode);
+  osc.connect(gainNode);
   gainNode.connect(bus === "music" ? audioMusicGain : audioSfxGain);
-  oscillator.start(now);
-  oscillator.stop(now + duration + 0.03);
+  osc.start(now);
+  osc.stop(now + duration + 0.03);
 }
 
 function playNoise({ duration = 0.1, gain = 0.03, delay = 0, bus = "sfx" }) {
-  if (!audioContext) {
-    return;
-  }
-
+  if (!audioContext) return;
   const buffer = createNoiseBuffer();
-  if (!buffer) {
-    return;
-  }
-
+  if (!buffer) return;
   const now = audioContext.currentTime + delay;
   const source = audioContext.createBufferSource();
   const filter = audioContext.createBiquadFilter();
@@ -644,7 +1006,7 @@ function playNoise({ duration = 0.1, gain = 0.03, delay = 0, bus = "sfx" }) {
 
   source.buffer = buffer;
   filter.type = "highpass";
-  filter.frequency.setValueAtTime(500, now);
+  filter.frequency.setValueAtTime(520, now);
 
   gainNode.gain.setValueAtTime(0.0001, now);
   gainNode.gain.exponentialRampToValueAtTime(gain, now + 0.01);
@@ -657,14 +1019,12 @@ function playNoise({ duration = 0.1, gain = 0.03, delay = 0, bus = "sfx" }) {
   source.stop(now + duration + 0.02);
 }
 
-// Frequências musicais para melodia natalina fofa (Caixinha de Música)
 const N = {
   C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88,
   C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.0,
-  C3: 130.81, F3: 174.61, G3: 196.0, A3: 220.0, D3: 146.83, E3: 164.81,
+  C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.0, A3: 220.0,
 };
 
-// Melodia estilo "Jingle Bells" suave para a Fase 4, Cutscene e Vitória
 const CHRISTMAS_MELODY = [
   { bell: N.E5, bass: N.C3 }, { bell: N.E5, bass: null }, { bell: N.E5, bass: N.G3 }, { bell: null, bass: null },
   { bell: N.E5, bass: N.C3 }, { bell: N.E5, bass: null }, { bell: N.E5, bass: N.G3 }, { bell: null, bass: null },
@@ -676,101 +1036,56 @@ const CHRISTMAS_MELODY = [
   { bell: N.D5, bass: N.G3 }, { bell: null, bass: null }, { bell: N.G5, bass: N.G3 }, { bell: null, bass: null },
 ];
 
-// Arpejos invernais de 16 passos para Fases 1-3
-const EMO_WINTER_THEMES = [
-  [
+const BIOME_THEMES = {
+  village: [
     { bell: N.C5, bass: N.C3 }, { bell: N.G4, bass: null }, { bell: N.E5, bass: null }, { bell: N.G4, bass: null },
     { bell: N.D5, bass: N.A3 }, { bell: N.A4, bass: null }, { bell: N.E5, bass: null }, { bell: N.C5, bass: null },
     { bell: N.C5, bass: N.F3 }, { bell: N.A4, bass: null }, { bell: N.F5, bass: null }, { bell: N.C5, bass: null },
     { bell: N.B4, bass: N.G3 }, { bell: N.G4, bass: null }, { bell: N.D5, bass: null }, { bell: N.B4, bass: null },
   ],
-  [
+  aurora: [
     { bell: N.E5, bass: N.E3 }, { bell: N.B4, bass: null }, { bell: N.G5, bass: null }, { bell: N.E5, bass: null },
     { bell: N.D5, bass: N.D3 }, { bell: N.A4, bass: null }, { bell: N.F5, bass: null }, { bell: N.D5, bass: null },
     { bell: N.C5, bass: N.C3 }, { bell: N.G4, bass: null }, { bell: N.E5, bass: null }, { bell: N.C5, bass: null },
     { bell: N.B4, bass: N.G3 }, { bell: N.D5, bass: null }, { bell: N.G5, bass: null }, { bell: N.D5, bass: null },
   ],
-  [
+  cathedral: [
     { bell: N.A4, bass: N.A3 }, { bell: N.E5, bass: null }, { bell: N.C5, bass: null }, { bell: N.E5, bass: null },
     { bell: N.F5, bass: N.F3 }, { bell: N.C5, bass: null }, { bell: N.A4, bass: null }, { bell: N.C5, bass: null },
     { bell: N.G5, bass: N.C3 }, { bell: N.E5, bass: null }, { bell: N.C5, bass: null }, { bell: N.E5, bass: null },
     { bell: N.D5, bass: N.G3 }, { bell: N.B4, bass: null }, { bell: N.G4, bass: null }, { bell: N.B4, bass: null },
   ],
-];
+  christmas: CHRISTMAS_MELODY,
+};
 
 function playMusicLayer(step) {
-  if (game.state === "paused" || document.hidden) {
-    return;
-  }
-
-  const levelIdx = getRenderLevelIndex();
+  if (game.state === "paused" || document.hidden) return;
+  const lvl = getLevel();
   const isChristmasTrack =
-    levelIdx === 3 || game.state === "victory" || game.state === "cutscene" || game.state === "menu";
-
-  const sequence = isChristmasTrack ? CHRISTMAS_MELODY : EMO_WINTER_THEMES[levelIdx % EMO_WINTER_THEMES.length];
+    lvl.biome === "christmas" || game.state === "victory" || game.state === "cutscene" || game.state === "menu";
+  const sequence = isChristmasTrack ? CHRISTMAS_MELODY : BIOME_THEMES[lvl.biome] || BIOME_THEMES.village;
   const note = sequence[step % sequence.length];
 
   if (note.bass) {
-    playTone({
-      type: "triangle",
-      frequency: note.bass,
-      frequencyEnd: note.bass * 0.995,
-      duration: 0.62,
-      gain: 0.032,
-      bus: "music",
-    });
+    playTone({ type: "triangle", frequency: note.bass, frequencyEnd: note.bass * 0.995, duration: 0.62, gain: 0.03, bus: "music" });
   }
-
   if (note.bell) {
-    // Timbre fofo de caixinha de música (fundamental + harmônico suave)
-    playTone({
-      type: "sine",
-      frequency: note.bell,
-      frequencyEnd: note.bell,
-      duration: 0.38,
-      gain: isChristmasTrack ? 0.028 : 0.022,
-      bus: "music",
-    });
-    playTone({
-      type: "triangle",
-      frequency: note.bell * 2,
-      frequencyEnd: note.bell * 2,
-      duration: 0.16,
-      gain: 0.008,
-      delay: 0.01,
-      bus: "music",
-    });
-  }
-
-  if (step % 4 === 0) {
-    playNoise({
-      duration: 0.06,
-      gain: 0.003,
-      delay: 0.02,
-      bus: "music",
-    });
+    playTone({ type: "sine", frequency: note.bell, duration: 0.4, gain: isChristmasTrack ? 0.026 : 0.022, bus: "music" });
+    playTone({ type: "triangle", frequency: note.bell * 2, duration: 0.16, gain: 0.007, delay: 0.01, bus: "music" });
   }
 }
 
 function scheduleMusicStep() {
-  if (!audioContext || !musicLoopStarted) {
-    return;
-  }
-
+  if (!audioContext || !musicLoopStarted) return;
   musicLoopTimer = null;
-  if (audioContext.state !== "running") {
-    return;
-  }
-
+  if (audioContext.state !== "running") return;
   playMusicLayer(musicStepIndex);
   musicStepIndex = (musicStepIndex + 1) % 32;
   musicLoopTimer = window.setTimeout(scheduleMusicStep, MUSIC_STEP_DURATION * 1000);
 }
 
 function startMusicLoop() {
-  if (musicLoopStarted) {
-    return;
-  }
+  if (musicLoopStarted) return;
   musicLoopStarted = true;
   musicStepIndex = 0;
   scheduleMusicStep();
@@ -786,85 +1101,85 @@ function applyMuteState() {
 }
 
 function playSoundNow(name) {
-  if (!audioContext) {
+  if (!audioContext) return;
+
+  if (name === "menu-move") {
+    playTone({ type: "sine", frequency: 740, frequencyEnd: 880, duration: 0.06, gain: 0.03 });
     return;
   }
-
+  if (name === "menu-confirm") {
+    playTone({ type: "sine", frequency: 660, frequencyEnd: 880, duration: 0.09, gain: 0.04 });
+    playTone({ type: "triangle", frequency: 1046, duration: 0.14, gain: 0.035, delay: 0.05 });
+    return;
+  }
+  if (name === "menu-cancel") {
+    playTone({ type: "triangle", frequency: 440, frequencyEnd: 310, duration: 0.1, gain: 0.035 });
+    return;
+  }
   if (name === "start") {
-    playTone({ type: "triangle", frequency: 330, frequencyEnd: 440, duration: 0.14, gain: 0.05 });
-    playTone({ type: "sine", frequency: 523, frequencyEnd: 659, duration: 0.18, gain: 0.045, delay: 0.08 });
+    playTone({ type: "triangle", frequency: 392, frequencyEnd: 523, duration: 0.14, gain: 0.05 });
+    playTone({ type: "sine", frequency: 659, frequencyEnd: 784, duration: 0.2, gain: 0.045, delay: 0.07 });
     return;
   }
-
   if (name === "jump") {
-    playTone({ type: "triangle", frequency: 290, frequencyEnd: 450, duration: 0.13, gain: 0.042 });
+    playTone({ type: "triangle", frequency: 290, frequencyEnd: 460, duration: 0.12, gain: 0.04 });
     return;
   }
-
   if (name === "bounce") {
-    playTone({ type: "sine", frequency: 260, frequencyEnd: 740, duration: 0.22, gain: 0.06 });
-    playTone({ type: "triangle", frequency: 520, frequencyEnd: 980, duration: 0.16, gain: 0.035, delay: 0.05 });
+    playTone({ type: "sine", frequency: 260, frequencyEnd: 760, duration: 0.22, gain: 0.058 });
+    playTone({ type: "triangle", frequency: 520, frequencyEnd: 1020, duration: 0.16, gain: 0.032, delay: 0.04 });
     return;
   }
-
+  if (name === "crumble") {
+    playNoise({ duration: 0.11, gain: 0.025 });
+    playTone({ type: "triangle", frequency: 190, frequencyEnd: 110, duration: 0.12, gain: 0.03 });
+    return;
+  }
   if (name === "heart") {
-    playTone({ type: "sine", frequency: 659, frequencyEnd: 880, duration: 0.12, gain: 0.05 });
-    playTone({ type: "triangle", frequency: 1046, frequencyEnd: 1318, duration: 0.16, gain: 0.035, delay: 0.06 });
+    playTone({ type: "sine", frequency: 659, frequencyEnd: 880, duration: 0.11, gain: 0.048 });
+    playTone({ type: "triangle", frequency: 1046, frequencyEnd: 1318, duration: 0.15, gain: 0.034, delay: 0.05 });
     return;
   }
-
   if (name === "checkpoint") {
-    playTone({ type: "triangle", frequency: 523, frequencyEnd: 659, duration: 0.12, gain: 0.042 });
-    playTone({ type: "sine", frequency: 784, frequencyEnd: 1046, duration: 0.18, gain: 0.035, delay: 0.06 });
+    playTone({ type: "triangle", frequency: 523, frequencyEnd: 659, duration: 0.11, gain: 0.04 });
+    playTone({ type: "sine", frequency: 784, frequencyEnd: 1046, duration: 0.18, gain: 0.034, delay: 0.06 });
     return;
   }
-
   if (name === "key") {
     playTone({ type: "sine", frequency: 880, frequencyEnd: 1174, duration: 0.12, gain: 0.05 });
     playTone({ type: "triangle", frequency: 1318, frequencyEnd: 1568, duration: 0.16, gain: 0.038, delay: 0.06 });
-    playNoise({ duration: 0.07, gain: 0.012, delay: 0.02 });
     return;
   }
-
   if (name === "portal") {
     playTone({ type: "sine", frequency: 340, frequencyEnd: 680, duration: 0.22, gain: 0.05 });
     playTone({ type: "triangle", frequency: 220, frequencyEnd: 440, duration: 0.22, gain: 0.032, delay: 0.05 });
     return;
   }
-
   if (name === "cage-open") {
-    playTone({ type: "triangle", frequency: 523, frequencyEnd: 784, duration: 0.16, gain: 0.055 });
-    playTone({ type: "sine", frequency: 784, frequencyEnd: 1046, duration: 0.2, gain: 0.05, delay: 0.08 });
-    playTone({ type: "sine", frequency: 1046, frequencyEnd: 1568, duration: 0.28, gain: 0.045, delay: 0.16 });
-    playNoise({ duration: 0.1, gain: 0.018, delay: 0.04 });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+      playTone({ type: "sine", frequency: f, duration: 0.22, gain: 0.046, delay: idx * 0.06 });
+    });
     return;
   }
-
   if (name === "death") {
-    playTone({ type: "sawtooth", frequency: 280, frequencyEnd: 85, duration: 0.24, gain: 0.045 });
-    playNoise({ duration: 0.1, gain: 0.014, delay: 0.01 });
+    playTone({ type: "sawtooth", frequency: 260, frequencyEnd: 80, duration: 0.22, gain: 0.042 });
+    playNoise({ duration: 0.09, gain: 0.014, delay: 0.01 });
     return;
   }
-
   if (name === "rescue" || name === "letter") {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((freq, idx) => {
-      playTone({ type: "sine", frequency: freq, frequencyEnd: freq, duration: 0.26, gain: 0.048, delay: idx * 0.09 });
-      playTone({ type: "triangle", frequency: freq * 2, frequencyEnd: freq * 2, duration: 0.14, gain: 0.015, delay: idx * 0.09 + 0.01 });
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+      playTone({ type: "sine", frequency: f, duration: 0.26, gain: 0.048, delay: idx * 0.09 });
+      playTone({ type: "triangle", frequency: f * 2, duration: 0.14, gain: 0.014, delay: idx * 0.09 + 0.01 });
     });
   }
 }
 
 function playSound(name) {
   ensureAudioReady();
-  if (!audioContext) {
-    return;
-  }
+  if (!audioContext) return;
   if (audioContext.state !== "running") {
     audioContext.resume().then(() => {
-      if (audioContext && audioContext.state === "running") {
-        playSoundNow(name);
-      }
+      if (audioContext && audioContext.state === "running") playSoundNow(name);
     }).catch(() => {});
     return;
   }
@@ -872,72 +1187,87 @@ function playSound(name) {
 }
 
 // ============================================================================
-// UI SYNC
+// SINCRONIZAÇÃO DE UI
 // ============================================================================
 function updateUiState() {
-  if (phaseSelect) {
-    phaseSelect.value = String(game.selectedMenuLevel);
-    phaseSelect.disabled = game.state === "playing" || game.state === "paused";
+  const inMenu = game.state === "menu";
+  const inPlay = game.state === "playing";
+  const inPause = game.state === "paused";
+  const inVictory = game.state === "victory";
+  const fs = isFullscreenActive();
+
+  document.body.classList.toggle("is-playing", inPlay || game.state === "transition");
+
+  if (mainMenuOverlay) mainMenuOverlay.hidden = !inMenu;
+  if (pauseOverlay) pauseOverlay.hidden = !inPause;
+  if (stageTopbar) stageTopbar.hidden = inMenu || inVictory;
+  if (victoryActions) victoryActions.hidden = !(inVictory && !game.letterOpen);
+
+  if (menuSelectedStageTag) {
+    menuSelectedStageTag.textContent = `${String(game.selectedMenuLevel + 1).padStart(2, "0")} / ${levels.length}`;
+  }
+  if (menuFsTag) menuFsTag.textContent = fs ? "ATIVADA" : "DESATIVADA";
+  if (menuAudioTag) menuAudioTag.textContent = game.muted ? "MUDO" : "LIGADO";
+  if (mobileFsBtn) mobileFsBtn.textContent = fs ? "Sair Tela Cheia" : "Tela Cheia";
+
+  if (pauseStageInfo) {
+    const lvl = getLevel();
+    pauseStageInfo.textContent = `Fase ${String(game.levelIndex + 1).padStart(2, "0")} — ${lvl.name}`;
   }
 
-  if (fullscreenButton) {
-    const isFullscreen = Boolean(document.fullscreenElement);
-    fullscreenButton.textContent = isFullscreen ? "Sair da tela cheia" : "Tela cheia";
+  if (iconPause && iconPlay) {
+    iconPause.hidden = inPause;
+    iconPlay.hidden = !inPause;
   }
-
-  if (muteToggleButton) {
-    muteToggleButton.textContent = game.muted ? "Som: mudo" : "Som: ligado";
-    muteToggleButton.setAttribute("aria-pressed", String(game.muted));
+  if (iconVolOn && iconVolOff) {
+    iconVolOn.hidden = game.muted;
+    iconVolOff.hidden = !game.muted;
   }
-
-  if (startButton) {
-    if (game.state === "menu") {
-      startButton.textContent = "Jogar agora 🎄";
-    } else if (game.state === "victory") {
-      startButton.textContent = "Jogar de novo ✨";
-    } else {
-      startButton.textContent = "Reiniciar fase";
-    }
+  if (topMuteBtn) {
+    topMuteBtn.setAttribute("aria-pressed", String(game.muted));
   }
-
-  if (pauseButton) {
-    pauseButton.disabled = !["playing", "paused"].includes(game.state);
-    pauseButton.textContent = game.state === "paused" ? "Retomar" : "Pausar";
-  }
-
-  const showLetterCta = game.state === "victory" || game.letterUnlocked;
-  if (letterButton) {
-    letterButton.hidden = !showLetterCta;
-  }
-  if (canvasLetterCta) {
-    canvasLetterCta.hidden = !(game.state === "victory" && !game.letterOpen);
+  if (iconFsEnter && iconFsExit) {
+    iconFsEnter.hidden = fs;
+    iconFsExit.hidden = !fs;
   }
 }
 
 // ============================================================================
-// NEVE NATALINA & EFEITOS
+// AMBIENTE, NEVE, LANTERNAS FLUTUANTES & PLATAFORMAS DINÂMICAS
 // ============================================================================
 function createSnowflake(x = Math.random() * WIDTH, y = Math.random() * HEIGHT) {
-  const palette = ["#ffffff", "#e4f6ff", "#ffe6f0", "#fff5cc"];
+  const depth = Math.random();
   return {
     x,
     y,
-    vx: -0.22 - Math.random() * 0.3,
-    vy: 0.55 + Math.random() * 0.9,
-    size: 1.4 + Math.random() * 2.8,
+    vx: (-0.18 - depth * 0.34),
+    vy: 0.38 + depth * 0.95,
+    size: 1.2 + depth * 2.4,
     sway: Math.random() * Math.PI * 2,
-    swaySpeed: 0.02 + Math.random() * 0.025,
-    alpha: 0.35 + Math.random() * 0.5,
-    color: palette[Math.floor(Math.random() * palette.length)],
-    crystal: Math.random() > 0.72,
+    swaySpeed: 0.018 + Math.random() * 0.022,
+    alpha: 0.25 + depth * 0.6,
+    crystal: depth > 0.72,
+    color: depth > 0.8 ? "#fff7d6" : "#e0f2fe",
   };
 }
 
-function ensureSnowflakes() {
-  if (game.snowflakes.length > 0) {
-    return;
+function createSkyLantern() {
+  return {
+    x: Math.random() * WIDTH,
+    y: 120 + Math.random() * 300,
+    vy: -0.14 - Math.random() * 0.16,
+    sway: Math.random() * Math.PI * 2,
+    scale: 0.55 + Math.random() * 0.6,
+  };
+}
+
+function ensureAmbientParticles() {
+  if (game.snowflakes.length === 0) {
+    game.snowflakes = Array.from({ length: 68 }, () => createSnowflake());
   }
-  game.snowflakes = Array.from({ length: 56 }, () => createSnowflake());
+  if (game.skyLanterns.length === 0) {
+    game.skyLanterns = Array.from({ length: 9 }, () => createSkyLantern());
+  }
 }
 
 function rectsOverlap(a, b) {
@@ -949,26 +1279,65 @@ function rectsOverlap(a, b) {
   );
 }
 
-function updateMovingPlatforms(level) {
-  for (const platform of level.platforms) {
-    if (!platform.moving) {
-      continue;
+function updateDynamicPlatforms(level) {
+  for (const p of level.platforms) {
+    if (p.moving) {
+      const prevX = p.x;
+      const prevY = p.y;
+      const wave = Math.sin(game.tick * p.moving.speed + (p.moving.phase || 0));
+      if (p.moving.axis === "x") {
+        p.x = p.baseX + wave * p.moving.range;
+      } else {
+        p.y = p.baseY + wave * p.moving.range;
+      }
+      p.dx = p.x - prevX;
+      p.dy = p.y - prevY;
     }
-    const prevX = platform.x;
-    const prevY = platform.y;
-    const wave = Math.sin(game.tick * platform.moving.speed + (platform.moving.phase || 0));
-    if (platform.moving.axis === "x") {
-      platform.x = platform.baseX + wave * platform.moving.range;
-    } else {
-      platform.y = platform.baseY + wave * platform.moving.range;
+
+    if (p.falling) {
+      if (p.fallState === "shaking") {
+        p.fallTimer += game.frameDelta;
+        if (Math.floor(p.fallTimer) % 7 === 0) {
+          addParticles(p.x + Math.random() * p.width, p.y + p.height, "#e0f2fe", 2, 0.9);
+        }
+        if (p.fallTimer >= FALLING_SHAKE_FRAMES) {
+          p.fallState = "gone";
+          p.fallTimer = 0;
+          addParticles(p.x + p.width / 2, p.y + 8, "#bae6fd", 10, 2.2);
+          playSound("crumble");
+        }
+      } else if (p.fallState === "gone") {
+        p.fallTimer += game.frameDelta;
+        if (p.fallTimer >= FALLING_RESPAWN_FRAMES) {
+          p.fallState = "solid";
+          p.fallTimer = 0;
+          addFlash(p.x + p.width / 2, p.y + 9, "#93c5fd", 10, 18);
+        }
+      }
     }
-    platform.dx = platform.x - prevX;
-    platform.dy = platform.y - prevY;
+  }
+}
+
+function updatePlayerHair(player) {
+  if (!player.hairNodes) return;
+  const anchorX = player.x + player.width / 2 - player.facing * 6;
+  const anchorY = player.y + 18;
+  player.hairNodes[0].x += (anchorX - player.hairNodes[0].x) * 0.55;
+  player.hairNodes[0].y += (anchorY - player.hairNodes[0].y) * 0.55;
+
+  for (let i = 1; i < player.hairNodes.length; i += 1) {
+    const prev = player.hairNodes[i - 1];
+    const curr = player.hairNodes[i];
+    const windX = -player.facing * 3.8 + Math.sin(game.tick * 0.15 + i * 0.9) * 1.1;
+    const targetX = prev.x + windX;
+    const targetY = prev.y + 3.4 - Math.min(2, Math.abs(player.vx) * 0.35);
+    curr.x += (targetX - curr.x) * 0.48;
+    curr.y += (targetY - curr.y) * 0.48;
   }
 }
 
 function updateEffects() {
-  ensureSnowflakes();
+  ensureAmbientParticles();
 
   if (game.messageTimer > 0) {
     game.messageTimer = Math.max(0, game.messageTimer - game.frameDelta);
@@ -980,9 +1349,7 @@ function updateEffects() {
   const level = getLevel();
   if (level.trampolines) {
     for (const t of level.trampolines) {
-      if (t.squish > 0) {
-        t.squish = Math.max(0, t.squish - 0.1 * game.frameDelta);
-      }
+      if (t.squish > 0) t.squish = Math.max(0, t.squish - 0.1 * game.frameDelta);
     }
   }
 
@@ -990,48 +1357,58 @@ function updateEffects() {
     game.cageOpenProgress = Math.min(1, game.cageOpenProgress + 0.06 * game.frameDelta);
   }
 
-  game.flashes = game.flashes.filter((flash) => {
-    flash.radius += 1.5 * game.frameDelta;
-    flash.life -= game.frameDelta;
-    return flash.life > 0;
+  game.flashes = game.flashes.filter((f) => {
+    f.radius += 1.5 * game.frameDelta;
+    f.life -= game.frameDelta;
+    return f.life > 0;
   });
 
   game.floatingTexts = game.floatingTexts.filter((ft) => {
-    ft.y -= 0.7 * game.frameDelta;
+    ft.y -= 0.72 * game.frameDelta;
     ft.life -= game.frameDelta;
     return ft.life > 0;
   });
 
-  game.particles = game.particles.filter((particle) => {
-    particle.x += particle.vx * game.frameDelta;
-    particle.y += particle.vy * game.frameDelta;
-    particle.vy += (particle.shape === "heart" ? -0.025 : 0.08) * game.frameDelta;
-    particle.vx *= Math.pow(0.985, game.frameDelta);
-    particle.radius *= Math.pow(0.988, game.frameDelta);
-    particle.life -= game.frameDelta;
-    return particle.life > 0 && particle.radius > 0.5;
+  game.particles = game.particles.filter((p) => {
+    p.x += p.vx * game.frameDelta;
+    p.y += p.vy * game.frameDelta;
+    p.vy += (p.shape === "heart" ? -0.024 : 0.08) * game.frameDelta;
+    p.vx *= Math.pow(0.985, game.frameDelta);
+    p.radius *= Math.pow(0.988, game.frameDelta);
+    p.life -= game.frameDelta;
+    return p.life > 0 && p.radius > 0.5;
   });
 
   for (let i = 0; i < game.snowflakes.length; i += 1) {
-    const flake = game.snowflakes[i];
-    flake.sway += flake.swaySpeed * game.frameDelta;
-    flake.x += (flake.vx + Math.sin(flake.sway) * 0.35) * game.frameDelta;
-    flake.y += flake.vy * game.frameDelta;
-    if (flake.y > HEIGHT + 14 || flake.x < -20) {
+    const f = game.snowflakes[i];
+    f.sway += f.swaySpeed * game.frameDelta;
+    f.x += (f.vx + Math.sin(f.sway) * 0.35) * game.frameDelta;
+    f.y += f.vy * game.frameDelta;
+    if (f.y > HEIGHT + 14 || f.x < -20) {
       game.snowflakes[i] = createSnowflake(Math.random() * (WIDTH + 60), -10 - Math.random() * 20);
+    }
+  }
+
+  for (const l of game.skyLanterns) {
+    l.sway += 0.02 * game.frameDelta;
+    l.y += l.vy * game.frameDelta;
+    l.x += Math.sin(l.sway) * 0.18 * game.frameDelta;
+    if (l.y < -24) {
+      l.y = HEIGHT - 60;
+      l.x = Math.random() * WIDTH;
     }
   }
 }
 
 // ============================================================================
-// GAMEPLAY & FÍSICA (COYOTE TIME + JUMP BUFFER + PLATAFORMAS MÓVEIS + PRESENTES)
+// GAMEPLAY & FÍSICA
 // ============================================================================
 function updatePlaying() {
   const player = game.player;
   const level = getLevel();
 
   updateEffects();
-  updateMovingPlatforms(level);
+  updateDynamicPlatforms(level);
   storePlayerPreviousPosition();
 
   if (game.respawnTimer > 0) {
@@ -1042,27 +1419,31 @@ function updatePlaying() {
     player.grounded = false;
     player.standingPlatform = null;
     resolvePlatformCollisions(player, level.platforms, "y");
+    updatePlayerHair(player);
     return;
   }
 
-  // Se estava em cima de plataforma móvel, acompanha o movimento dela
-  if (player.grounded && player.standingPlatform && player.standingPlatform.dx) {
-    player.x += player.standingPlatform.dx;
+  if (player.grounded && player.standingPlatform) {
+    if (player.standingPlatform.dx) player.x += player.standingPlatform.dx;
+    if (player.standingPlatform.dy) player.y += player.standingPlatform.dy;
+    if (player.standingPlatform.falling && player.standingPlatform.fallState === "solid") {
+      player.standingPlatform.fallState = "shaking";
+      player.standingPlatform.fallTimer = 0;
+    }
   }
 
-  // Timers de responsividade
   if (player.grounded) {
     player.coyoteTimer = COYOTE_FRAMES;
   } else {
     player.coyoteTimer = Math.max(0, player.coyoteTimer - game.frameDelta);
   }
-
-  if (player.jumpBufferTimer > 0) {
-    player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - game.frameDelta);
-  }
-
-  if (player.squashTimer > 0) {
-    player.squashTimer = Math.max(0, player.squashTimer - game.frameDelta);
+  if (player.jumpBufferTimer > 0) player.jumpBufferTimer = Math.max(0, player.jumpBufferTimer - game.frameDelta);
+  if (player.squashTimer > 0) player.squashTimer = Math.max(0, player.squashTimer - game.frameDelta);
+  if (player.boostTrailTimer > 0) {
+    player.boostTrailTimer = Math.max(0, player.boostTrailTimer - game.frameDelta);
+    if (Math.floor(game.tick) % 2 === 0) {
+      addParticles(player.x + player.width / 2, player.y + player.height - 6, "#f5d076", 2, 0.8);
+    }
   }
 
   const turningLeft = keys.left && player.vx > 0.35;
@@ -1071,24 +1452,17 @@ function updatePlaying() {
   if (keys.left) {
     player.vx = -MOVE_SPEED * (player.grounded && turningLeft ? TURN_BOOST : 1);
     player.facing = -1;
-    if (turningLeft) {
-      player.prevX = player.x;
-    }
+    if (turningLeft) player.prevX = player.x;
   } else if (keys.right) {
     player.vx = MOVE_SPEED * (player.grounded && turningRight ? TURN_BOOST : 1);
     player.facing = 1;
-    if (turningRight) {
-      player.prevX = player.x;
-    }
+    if (turningRight) player.prevX = player.x;
   } else {
     const stopFriction = player.grounded ? GROUND_STOP_FRICTION : AIR_STOP_FRICTION;
     player.vx *= Math.pow(stopFriction, game.frameDelta);
-    if (Math.abs(player.vx) < 0.15) {
-      player.vx = 0;
-    }
+    if (Math.abs(player.vx) < 0.15) player.vx = 0;
   }
 
-  // Executa pulo com Coyote Time + Jump Buffer
   const wantsJump = player.jumpBufferTimer > 0 || (keys.jump && player.grounded);
   if (wantsJump && player.coyoteTimer > 0) {
     player.vy = JUMP_SPEED;
@@ -1096,11 +1470,10 @@ function updatePlaying() {
     player.standingPlatform = null;
     player.coyoteTimer = 0;
     player.jumpBufferTimer = 0;
-    addParticles(player.x + player.width / 2, player.y + player.height, "#e4f6ff", 5, 1.3);
+    addParticles(player.x + player.width / 2, player.y + player.height, "#e0f2fe", 5, 1.3);
     playSound("jump");
   }
 
-  // Pulo variável (soltar botão cedo suaviza a subida)
   if (!keys.jump && player.vy < -4.2) {
     player.vy *= Math.pow(VARIABLE_JUMP_CUT, 0.25 * game.frameDelta);
   }
@@ -1108,7 +1481,6 @@ function updatePlaying() {
   player.vy += GRAVITY * game.frameDelta;
 
   player.x += player.vx * game.frameDelta;
-  // Mantém dentro das bordas laterais da tela
   if (player.x < 0) {
     player.x = 0;
     player.vx = 0;
@@ -1124,18 +1496,18 @@ function updatePlaying() {
   player.standingPlatform = null;
   resolvePlatformCollisions(player, level.platforms, "y");
 
-  // Efeito de aterrissagem fofa na neve
   if (player.grounded && !player.wasGrounded) {
     player.squashTimer = 8;
     addParticles(player.x + player.width / 2, player.y + player.height, "#ffffff", 4, 1.1);
   }
+
+  updatePlayerHair(player);
 
   if (player.y > HEIGHT + 80) {
     failLevel();
     return;
   }
 
-  // Presentes trampolim (Fase Bônus de Natal!)
   if (level.trampolines) {
     for (const tramp of level.trampolines) {
       if (rectsOverlap(player, tramp) && player.vy >= -2) {
@@ -1143,35 +1515,30 @@ function updatePlaying() {
         player.vy = tramp.bounce;
         player.grounded = false;
         player.coyoteTimer = 0;
+        player.boostTrailTimer = 26;
         tramp.squish = 1;
         game.screenShake = 3.5;
-        addFlash(tramp.x + tramp.width / 2, tramp.y, "#ffd166", 12, 20);
-        addParticles(tramp.x + tramp.width / 2, tramp.y + 4, "#ffd166", 10, 2.8);
-        addParticles(tramp.x + tramp.width / 2, tramp.y + 4, "#ff5c8a", 6, 2.2, "heart");
+        addFlash(tramp.x + tramp.width / 2, tramp.y, "#f5d076", 12, 20);
+        addParticles(tramp.x + tramp.width / 2, tramp.y + 4, "#f5d076", 10, 2.8);
+        addParticles(tramp.x + tramp.width / 2, tramp.y + 4, "#fb7185", 5, 2.0, "heart");
         playSound("bounce");
       }
     }
   }
 
-  // Corações coletáveis
-  if (level.hearts) {
-    for (const heart of level.hearts) {
-      if (game.collectedHearts.has(heart.id)) {
-        continue;
-      }
-      if (rectsOverlap(player, { x: heart.x - 10, y: heart.y - 10, width: 22, height: 22 })) {
-        game.collectedHearts.add(heart.id);
-        addFlash(heart.x, heart.y, "#ff5c8a", 10, 20);
-        addParticles(heart.x, heart.y, "#ff5c8a", 8, 2.2, "heart");
-        addFloatingText(heart.x, heart.y - 10, "+❤️", "#ff8fab");
-        playSound("heart");
-      }
+  for (const heart of level.hearts) {
+    if (game.collectedHearts.has(heart.id)) continue;
+    if (rectsOverlap(player, { x: heart.x - 10, y: heart.y - 10, width: 22, height: 22 })) {
+      game.collectedHearts.add(heart.id);
+      addFlash(heart.x, heart.y, "#fb7185", 10, 20);
+      addParticles(heart.x, heart.y, "#fb7185", 8, 2.2, "heart");
+      addFloatingText(heart.x, heart.y - 10, "+1 ♥", "#fb7185");
+      playSound("heart");
     }
   }
 
   activateCheckpoint(level, player);
 
-  // Coleta da chave / Estrela de Natal
   if (!game.collectedKey && rectsOverlap(player, { x: level.key.x - 4, y: level.key.y - 4, width: 32, height: 32 })) {
     game.collectedKey = true;
     game.messageTimer = 180;
@@ -1180,34 +1547,26 @@ function updatePlaying() {
 
     if (game.levelIndex === levels.length - 1) {
       game.endingUnlocked = true;
-      game.message = "A Estrela de Natal brilhou! O globo se abriu em luz dourada! ⭐🎄";
+      game.message = "A Estrela de Natal brilhou! O globo de neve se abriu!";
       game.screenShake = 9;
-      addFlash(level.goal.x + level.goal.width / 2, level.goal.y + 55, "#ffd166", 32, 36);
-      addParticles(level.goal.x + level.goal.width / 2, level.goal.y + 60, "#ffd166", 24, 4.0);
-      addParticles(level.goal.x + level.goal.width / 2, level.goal.y + 60, "#ff5c8a", 16, 2.8, "heart");
+      addFlash(level.goal.x + level.goal.width / 2, level.goal.y + 55, "#f5d076", 32, 36);
+      addParticles(level.goal.x + level.goal.width / 2, level.goal.y + 60, "#f5d076", 24, 4.0);
+      addParticles(level.goal.x + level.goal.width / 2, level.goal.y + 60, "#fb7185", 16, 2.8, "heart");
       playSound("cage-open");
     } else {
-      game.message = "Chave coletada! O portal mágico se abriu! ✨";
+      game.message = "Chave coletada! O portal se abriu.";
       playSound("key");
     }
   }
 
-  // Espinhos
   for (const hazard of level.hazards) {
-    // Hitbox ligeiramente justa (perdoa 3px nas pontas)
-    const fairHazard = {
-      x: hazard.x + 3,
-      y: hazard.y + 4,
-      width: Math.max(4, hazard.width - 6),
-      height: hazard.height - 4,
-    };
+    const fairHazard = { x: hazard.x + 3, y: hazard.y + 4, width: Math.max(4, hazard.width - 6), height: hazard.height - 4 };
     if (rectsOverlap(player, fairHazard)) {
       failLevel();
       return;
     }
   }
 
-  // Objetivo da fase
   if (game.collectedKey && rectsOverlap(player, level.goal)) {
     addFlash(level.goal.x + level.goal.width / 2, level.goal.y + 30, "#ffffff", 18, 26);
     if (game.levelIndex === levels.length - 1) {
@@ -1221,13 +1580,11 @@ function updatePlaying() {
 function updateTransition() {
   updateEffects();
   game.transitionTimer += game.frameDelta;
-
   if (game.transitionTimer >= TRANSITION_HALF_DURATION && game.levelIndex !== game.transitionTargetLevel) {
     game.levelIndex = game.transitionTargetLevel;
     enterLevel();
     playSound("portal");
   }
-
   if (game.transitionTimer >= TRANSITION_HALF_DURATION * 2) {
     game.state = "playing";
     game.transitionTimer = 0;
@@ -1245,60 +1602,53 @@ function updateCutscene() {
   game.player.vx = 0;
   game.player.vy = 0;
   game.player.grounded = true;
+  updatePlayerHair(game.player);
 
   if (game.cutsceneTimer > 28 && Math.floor(game.cutsceneTimer) % 12 === 0) {
     const goal = getLevel().goal;
-    const sparkleX = goal.x + 28 + Math.random() * 34;
-    const sparkleY = goal.y + 20 + Math.random() * 42;
-    addParticles(sparkleX, sparkleY, "#ff5c8a", 4, 1.5, "heart");
-    addParticles(sparkleX + 4, sparkleY - 8, "#ffd166", 4, 1.2);
+    const sx = goal.x + 28 + Math.random() * 34;
+    const sy = goal.y + 20 + Math.random() * 42;
+    addParticles(sx, sy, "#fb7185", 4, 1.5, "heart");
+    addParticles(sx + 4, sy - 8, "#f5d076", 4, 1.2);
   }
 
   if (game.cutsceneTimer >= 110 && game.cutsceneStage === 0) {
     game.cutsceneStage = 1;
     game.screenShake = 3;
     const goal = getLevel().goal;
-    addFlash(goal.x + 40, goal.y + 42, "#ffd166", 26, 32);
-    addParticles(goal.x + 40, goal.y + 42, "#ff5c8a", 14, 2.3, "heart");
-    addParticles(goal.x + 40, goal.y + 42, "#ffd166", 16, 2.5);
+    addFlash(goal.x + 40, goal.y + 42, "#f5d076", 26, 32);
+    addParticles(goal.x + 40, goal.y + 42, "#fb7185", 14, 2.3, "heart");
+    addParticles(goal.x + 40, goal.y + 42, "#f5d076", 16, 2.5);
     playSound("rescue");
   }
 
   if (game.cutsceneTimer >= CUTSCENE_DURATION) {
     game.state = "victory";
     game.letterUnlocked = true;
-    game.pauseLabel = "";
     updateUiState();
   }
 }
 
 function activateCheckpoint(level, player) {
-  if (!level.checkpoint || game.activeCheckpoint === level.checkpoint) {
-    return;
-  }
-
+  if (!level.checkpoint || game.activeCheckpoint === level.checkpoint) return;
   if (rectsOverlap(player, level.checkpoint)) {
     game.activeCheckpoint = level.checkpoint;
     game.message = level.checkpoint.label;
     game.messageTimer = 130;
-    addFlash(level.checkpoint.x + 12, level.checkpoint.y + 26, "#87f0ff", 14, 22);
-    addParticles(level.checkpoint.x + 12, level.checkpoint.y + 20, "#87f0ff", 10, 1.8);
+    addFlash(level.checkpoint.x + 12, level.checkpoint.y + 26, "#f5d076", 14, 22);
+    addParticles(level.checkpoint.x + 12, level.checkpoint.y + 20, "#f5d076", 10, 1.8);
     playSound("checkpoint");
   }
 }
 
 function resolvePlatformCollisions(player, platforms, axis) {
   for (const platform of platforms) {
-    if (!rectsOverlap(player, platform)) {
-      continue;
-    }
+    if (platform.falling && platform.fallState === "gone") continue;
+    if (!rectsOverlap(player, platform)) continue;
 
     if (axis === "x") {
-      if (player.vx > 0) {
-        player.x = platform.x - player.width;
-      } else if (player.vx < 0) {
-        player.x = platform.x + platform.width;
-      }
+      if (player.vx > 0) player.x = platform.x - player.width;
+      else if (player.vx < 0) player.x = platform.x + platform.width;
       player.vx = 0;
     } else if (player.vy > 0) {
       player.y = platform.y - player.height;
@@ -1315,13 +1665,13 @@ function resolvePlatformCollisions(player, platforms, axis) {
 function failLevel() {
   const player = game.player;
   game.deaths += 1;
-  addFlash(player.x + player.width / 2, player.y + player.height / 2, "#ff5c8a", 14, 24);
-  addParticles(player.x + player.width / 2, player.y + player.height / 2, "#ff5c8a", 12, 2.2);
+  addFlash(player.x + player.width / 2, player.y + player.height / 2, "#fb7185", 14, 24);
+  addParticles(player.x + player.width / 2, player.y + player.height / 2, "#fb7185", 12, 2.2);
   game.screenShake = 5;
   playSound("death");
   spawnPlayer();
-  game.message = game.activeCheckpoint ? "De volta ao checkpoint! Você consegue! ✨" : levelMessages[game.levelIndex];
-  game.messageTimer = 120;
+  game.message = game.activeCheckpoint ? "De volta ao checkpoint." : getLevel().hint;
+  game.messageTimer = 110;
 }
 
 function update() {
@@ -1333,170 +1683,12 @@ function update() {
     updateCutscene();
   } else if (game.state === "menu" || game.state === "victory") {
     updateEffects();
-    updateMovingPlatforms(getLevel());
   }
 }
 
 // ============================================================================
-// RENDERIZAÇÃO
+// RENDERIZAÇÃO HD INDIE PIXEL ART + ESTAÇÃO DO DESPERTAR (ESTILO KH)
 // ============================================================================
-function draw() {
-  const level = getLevel();
-  const shakeX = game.screenShake > 0.1 ? (Math.random() - 0.5) * game.screenShake : 0;
-  const shakeY = game.screenShake > 0.1 ? (Math.random() - 0.5) * game.screenShake : 0;
-  const zoom = getSceneZoom();
-
-  ctx.save();
-  ctx.translate(shakeX, shakeY);
-  ctx.translate(WIDTH / 2, HEIGHT / 2);
-  ctx.scale(zoom, zoom);
-  ctx.translate(-WIDTH / 2, -HEIGHT / 2);
-  drawBackground(level);
-
-  if (game.state === "menu") {
-    drawMenu();
-  } else if (game.state === "playing") {
-    drawLevel(level);
-    drawHud(level);
-  } else if (game.state === "transition") {
-    drawLevel(level);
-    drawTransitionOverlay();
-  } else if (game.state === "cutscene") {
-    drawLevel(level);
-    drawCutsceneOverlay();
-  } else if (game.state === "paused") {
-    drawLevel(level);
-    drawHud(level);
-    drawPauseOverlay();
-  } else if (game.state === "victory") {
-    drawVictory();
-  }
-
-  ctx.restore();
-  drawPostProcessing(level);
-}
-
-function getSceneZoom() {
-  if (game.state === "transition") {
-    const total = TRANSITION_HALF_DURATION * 2;
-    const progress = game.transitionTimer / total;
-    return 1 + Math.sin(progress * Math.PI) * 0.1;
-  }
-
-  if (game.state === "cutscene") {
-    return 1.03 + Math.min(0.05, (game.cutsceneTimer / CUTSCENE_DURATION) * 0.05);
-  }
-
-  if (game.state === "victory") {
-    return 1.01 + Math.sin(game.tick * 0.02) * 0.008;
-  }
-
-  return 1;
-}
-
-function drawPostProcessing(level) {
-  const profile = getPostProcessProfile(level);
-
-  ctx.save();
-  ctx.globalCompositeOperation = "screen";
-
-  const skyBloom = ctx.createRadialGradient(
-    profile.primaryX,
-    profile.primaryY,
-    18,
-    profile.primaryX,
-    profile.primaryY,
-    profile.primaryRadius
-  );
-  skyBloom.addColorStop(0, hexToRgba(profile.bloomColor, profile.bloomStrength));
-  skyBloom.addColorStop(0.42, hexToRgba(profile.bloomColor, profile.bloomStrength * 0.4));
-  skyBloom.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = skyBloom;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  const horizonBloom = ctx.createRadialGradient(
-    WIDTH / 2,
-    HEIGHT - 26,
-    24,
-    WIDTH / 2,
-    HEIGHT - 26,
-    420
-  );
-  horizonBloom.addColorStop(0, hexToRgba("#ff9b54", profile.horizonStrength));
-  horizonBloom.addColorStop(0.45, hexToRgba("#ff5c8a", profile.horizonStrength * 0.42));
-  horizonBloom.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = horizonBloom;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-
-  ctx.restore();
-
-  ctx.save();
-  const vignette = ctx.createRadialGradient(
-    WIDTH / 2,
-    HEIGHT / 2,
-    WIDTH * 0.2,
-    WIDTH / 2,
-    HEIGHT / 2,
-    WIDTH * 0.76
-  );
-  vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
-  vignette.addColorStop(0.62, "rgba(10, 7, 18, 0.05)");
-  vignette.addColorStop(1, `rgba(10, 7, 18, ${profile.vignetteStrength})`);
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.restore();
-
-  drawScanlines(profile.scanlineStrength);
-}
-
-function getPostProcessProfile(level) {
-  if (game.state === "menu") {
-    return {
-      bloomColor: "#ffd166",
-      bloomStrength: 0.2,
-      horizonStrength: 0.12,
-      scanlineStrength: 0.04,
-      vignetteStrength: 0.34,
-      primaryX: WIDTH * 0.68,
-      primaryY: 120,
-      primaryRadius: 320,
-    };
-  }
-
-  if (game.state === "victory") {
-    return {
-      bloomColor: "#ffd166",
-      bloomStrength: 0.24,
-      horizonStrength: 0.15,
-      scanlineStrength: 0.04,
-      vignetteStrength: 0.36,
-      primaryX: WIDTH / 2,
-      primaryY: 148,
-      primaryRadius: 340,
-    };
-  }
-
-  return {
-    bloomColor: level.skyGlow,
-    bloomStrength: game.state === "transition" ? 0.22 : 0.15,
-    horizonStrength: game.state === "transition" ? 0.11 : 0.08,
-    scanlineStrength: game.state === "paused" ? 0.06 : 0.035,
-    vignetteStrength: game.state === "paused" ? 0.4 : 0.28,
-    primaryX: WIDTH * 0.74,
-    primaryY: 118,
-    primaryRadius: 270,
-  };
-}
-
-function drawScanlines(strength) {
-  ctx.save();
-  ctx.fillStyle = `rgba(9, 7, 16, ${strength})`;
-  for (let y = 0; y < HEIGHT; y += 4) {
-    ctx.fillRect(0, y, WIDTH, 1);
-  }
-  ctx.restore();
-}
-
 function hexToRgba(hex, alpha) {
   const normalized = hex.replace("#", "");
   const r = Number.parseInt(normalized.slice(0, 2), 16);
@@ -1510,13 +1702,9 @@ function drawPixelGrid(grid, palette, originX, originY, px = 2) {
     const line = grid[row];
     for (let col = 0; col < line.length; col += 1) {
       const ch = line[col];
-      if (ch === "." || ch === " ") {
-        continue;
-      }
+      if (ch === "." || ch === " ") continue;
       const color = palette[ch];
-      if (!color) {
-        continue;
-      }
+      if (!color) continue;
       ctx.fillStyle = color;
       ctx.fillRect(Math.round(originX + col * px), Math.round(originY + row * px), Math.ceil(px), Math.ceil(px));
     }
@@ -1536,13 +1724,7 @@ const PIXEL_HEART_GRID = [
   ".....k.....",
 ];
 
-const PIXEL_HEART_PALETTE = {
-  k: "#2b0918",
-  R: "#ff3b6b",
-  D: "#be123c",
-  P: "#ff8fab",
-  W: "#ffffff",
-};
+const PIXEL_HEART_PALETTE = { k: "#2b0918", R: "#f43f5e", D: "#be123c", P: "#fda4af", W: "#ffffff" };
 
 const PIXEL_STAR_GRID = [
   "......k......",
@@ -1560,12 +1742,7 @@ const PIXEL_STAR_GRID = [
   ".kkk.....kkk.",
 ];
 
-const PIXEL_STAR_PALETTE = {
-  k: "#451a03",
-  W: "#fffbeb",
-  Y: "#ffd166",
-  G: "#f59e0b",
-};
+const PIXEL_STAR_PALETTE = { k: "#451a03", W: "#fffbeb", Y: "#f5d076", G: "#d97706" };
 
 const PIXEL_KEY_GRID = [
   "..kkkkk...........",
@@ -1581,20 +1758,89 @@ const PIXEL_KEY_GRID = [
 
 function drawHeartShape(cx, cy, size, color) {
   const px = Math.max(1.2, size / 5.5);
-  const pal = {
-    ...PIXEL_HEART_PALETTE,
-    R: color || "#ff3b6b",
-  };
-  drawPixelGrid(PIXEL_HEART_GRID, pal, cx - (11 * px) / 2, cy - (10 * px) / 2, px);
+  drawPixelGrid(PIXEL_HEART_GRID, { ...PIXEL_HEART_PALETTE, R: color || "#f43f5e" }, cx - (11 * px) / 2, cy - (10 * px) / 2, px);
 }
 
 function drawStarShape(cx, cy, outerR, innerR, color) {
   const px = Math.max(1.2, outerR / 6.5);
-  const pal = {
-    ...PIXEL_STAR_PALETTE,
-    Y: color || "#ffd166",
-  };
-  drawPixelGrid(PIXEL_STAR_GRID, pal, cx - (13 * px) / 2, cy - (13 * px) / 2, px);
+  drawPixelGrid(PIXEL_STAR_GRID, { ...PIXEL_STAR_PALETTE, Y: color || "#f5d076" }, cx - (13 * px) / 2, cy - (13 * px) / 2, px);
+}
+
+// Vitral circular giratório inspirado na Station of Awakening (Kingdom Hearts)
+function drawStainedGlassRosette(cx, cy, radius, alpha = 0.24) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.globalAlpha = alpha;
+
+  // Halo azul-real por trás do vitral
+  const halo = ctx.createRadialGradient(0, 0, radius * 0.2, 0, 0, radius * 1.25);
+  halo.addColorStop(0, "rgba(59, 130, 246, 0.55)");
+  halo.addColorStop(0.65, "rgba(29, 78, 216, 0.2)");
+  halo.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 1.25, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Anel externo girando suavemente
+  ctx.save();
+  ctx.rotate(game.tick * 0.0022);
+  ctx.strokeStyle = "#f5d076";
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = "#93c5fd";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.84, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 12 pétalas geométricas de vitral
+  for (let i = 0; i < 12; i += 1) {
+    const a = (Math.PI * 2 * i) / 12;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.strokeStyle = i % 2 === 0 ? "#f5d076" : "#93c5fd";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius * 0.34);
+    ctx.lineTo(radius * 0.14, -radius * 0.62);
+    ctx.lineTo(0, -radius * 0.84);
+    ctx.lineTo(-radius * 0.14, -radius * 0.62);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 === 0 ? "rgba(37, 99, 235, 0.32)" : "rgba(245, 208, 118, 0.2)";
+    ctx.fill();
+    ctx.stroke();
+
+    // Losango no anel exterior
+    ctx.fillStyle = "#f5d076";
+    ctx.beginPath();
+    ctx.arc(0, -radius * 0.92, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // Anel interior girando em sentido oposto
+  ctx.save();
+  ctx.rotate(-game.tick * 0.003);
+  ctx.strokeStyle = "#e0f2fe";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.44, 0, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 8; i += 1) {
+    const a = (Math.PI * 2 * i) / 8;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * radius * 0.18, Math.sin(a) * radius * 0.18);
+    ctx.lineTo(Math.cos(a) * radius * 0.44, Math.sin(a) * radius * 0.44);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.restore();
 }
 
 function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
@@ -1602,11 +1848,10 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
   ctx.translate(Math.round(baseX), Math.round(baseY));
   ctx.scale(scale, scale);
 
-  // Sombra nevada no chão
-  ctx.fillStyle = "rgba(8, 5, 18, 0.45)";
+  ctx.fillStyle = "rgba(4, 8, 22, 0.48)";
   ctx.fillRect(-52, -4, 104, 8);
 
-  // Tronco em pixel art com contorno e textura
+  // Tronco detalhado
   ctx.fillStyle = "#1c0f0a";
   ctx.fillRect(-14, -26, 28, 26);
   ctx.fillStyle = "#6b3e26";
@@ -1616,7 +1861,6 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
   ctx.fillStyle = "#4a2818";
   ctx.fillRect(4, -24, 6, 24);
 
-  // Camadas pixeladas da árvore (degraus 16-bit com contorno escuro, 3 tons de pinheiro e neve)
   const tiers = [
     { bottomY: -20, rows: 11, maxHalf: 62 },
     { bottomY: -54, rows: 10, maxHalf: 50 },
@@ -1631,22 +1875,17 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
       const halfW = Math.max(4, Math.round((tier.maxHalf * progress) / px) * px);
       const y = tier.bottomY - (tier.rows - 1 - r) * px;
 
-      // Contorno escuro
-      ctx.fillStyle = "#082213";
+      ctx.fillStyle = "#062015";
       ctx.fillRect(-halfW - px, y, (halfW + px) * 2, px);
-      // Verde escuro base
-      ctx.fillStyle = "#14532d";
+      ctx.fillStyle = "#0f4c35";
       ctx.fillRect(-halfW, y, halfW * 2, px);
-      // Verde médio à esquerda/centro (iluminação da lua)
       ctx.fillStyle = "#15803d";
-      ctx.fillRect(-halfW + px, y, Math.max(px, Math.floor((halfW * 1.3) / px) * px), px);
-      // Brilho verde claro nas bordas esquerdas
+      ctx.fillRect(-halfW + px, y, Math.max(px, Math.floor((halfW * 1.28) / px) * px), px);
       if (halfW >= 12) {
         ctx.fillStyle = "#22c55e";
         ctx.fillRect(-halfW + px, y, px * 2, px);
       }
 
-      // Neve fofa nos cantos inferiores de cada camada
       if (r >= tier.rows - 2) {
         ctx.fillStyle = "#e0f2fe";
         ctx.fillRect(-halfW, y, px * 3, px);
@@ -1660,7 +1899,7 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
     }
   }
 
-  // Guirlanda dourada pixelada
+  // Guirlanda dourada
   const garlandDots = [
     [-34, -30], [-22, -26], [-10, -24], [4, -26], [18, -30], [32, -34],
     [-26, -64], [-14, -60], [-2, -58], [10, -60], [24, -66],
@@ -1669,28 +1908,28 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
   for (const [gx, gy] of garlandDots) {
     ctx.fillStyle = "#b45309";
     ctx.fillRect(gx - 2, gy - 2, 6, 4);
-    ctx.fillStyle = "#ffd166";
+    ctx.fillStyle = "#f5d076";
     ctx.fillRect(gx - 2, gy - 2, 4, 2);
   }
 
-  // Bolinhas pixeladas piscando
+  // Enfeites luminosos
   const ornaments = [
-    { x: -30, y: -38, c: "#ff3b6b", hi: "#ffd6e0" },
-    { x: 24, y: -34, c: "#ffd166", hi: "#fffbeb" },
+    { x: -30, y: -38, c: "#f43f5e", hi: "#ffe4e6" },
+    { x: 24, y: -34, c: "#f5d076", hi: "#fffbeb" },
     { x: -8, y: -44, c: "#38bdf8", hi: "#e0f2fe" },
-    { x: -20, y: -72, c: "#ffd166", hi: "#fffbeb" },
-    { x: 16, y: -74, c: "#ff3b6b", hi: "#ffd6e0" },
-    { x: 2, y: -82, c: "#c084fc", hi: "#f3e8ff" },
+    { x: -20, y: -72, c: "#f5d076", hi: "#fffbeb" },
+    { x: 16, y: -74, c: "#f43f5e", hi: "#ffe4e6" },
+    { x: 2, y: -82, c: "#60a5fa", hi: "#eff6ff" },
     { x: -12, y: -102, c: "#38bdf8", hi: "#e0f2fe" },
-    { x: 10, y: -106, c: "#ff3b6b", hi: "#ffd6e0" },
-    { x: 0, y: -124, c: "#ffd166", hi: "#fffbeb" },
+    { x: 10, y: -106, c: "#f43f5e", hi: "#ffe4e6" },
+    { x: 0, y: -124, c: "#f5d076", hi: "#fffbeb" },
   ];
 
   ornaments.forEach((orb, idx) => {
     const twinkle = 0.55 + Math.sin(game.tick * 0.1 + idx * 1.35) * 0.4;
-    ctx.fillStyle = hexToRgba(orb.c, twinkle * 0.38);
+    ctx.fillStyle = hexToRgba(orb.c, twinkle * 0.36);
     ctx.fillRect(orb.x - 6, orb.y - 6, 12, 12);
-    ctx.fillStyle = "#120c1c";
+    ctx.fillStyle = "#0b1224";
     ctx.fillRect(orb.x - 4, orb.y - 4, 8, 8);
     ctx.fillStyle = orb.c;
     ctx.fillRect(orb.x - 3, orb.y - 3, 6, 6);
@@ -1698,14 +1937,14 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
     ctx.fillRect(orb.x - 2, orb.y - 2, 2, 2);
   });
 
-  // Presentinhos pixelados embaixo da árvore!
+  // Presentinhos sob a árvore
   const miniGifts = [
-    { x: -42, w: 18, h: 14, box: "#e11d48", hi: "#fb7185", rib: "#ffd166" },
+    { x: -42, w: 18, h: 14, box: "#e11d48", hi: "#fb7185", rib: "#f5d076" },
     { x: -22, w: 14, h: 11, box: "#0284c7", hi: "#38bdf8", rib: "#ffffff" },
-    { x: 20, w: 20, h: 15, box: "#7c3aed", hi: "#a78bfa", rib: "#ffd166" },
+    { x: 20, w: 20, h: 15, box: "#1d4ed8", hi: "#60a5fa", rib: "#f5d076" },
   ];
   for (const g of miniGifts) {
-    ctx.fillStyle = "#120c1c";
+    ctx.fillStyle = "#0b1224";
     ctx.fillRect(g.x - 2, -g.h - 2, g.w + 4, g.h + 2);
     ctx.fillStyle = g.box;
     ctx.fillRect(g.x, -g.h, g.w, g.h);
@@ -1717,39 +1956,49 @@ function drawChristmasTree(baseX, baseY, scale = 1, starLit = true) {
     ctx.fillRect(g.x + Math.floor(g.w / 2) - 4, -g.h - 4, 8, 2);
   }
 
-  // Estrela de Natal pixelada no topo
   const starY = -152;
   if (starLit) {
     const glow = 0.36 + Math.sin(game.tick * 0.1) * 0.18;
-    ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
+    ctx.fillStyle = `rgba(245, 208, 118, ${glow})`;
     ctx.beginPath();
-    ctx.arc(0, starY, 24, 0, Math.PI * 2);
+    ctx.arc(0, starY, 26, 0, Math.PI * 2);
     ctx.fill();
-    drawStarShape(0, starY, 15, 6, "#ffd166");
+    drawStarShape(0, starY, 15, 6, "#f5d076");
   } else {
-    drawStarShape(0, starY, 11, 5, "rgba(255, 209, 102, 0.35)");
+    drawStarShape(0, starY, 11, 5, "rgba(245, 208, 118, 0.35)");
   }
 
   ctx.restore();
 }
 
-function drawAurora(level) {
+function drawAurora(biomeKey) {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-  const ribbons = [
-    { yBase: 72, amp: 18, speed: 0.018, color: level.isBonusChristmas ? "#34d399" : "#38bdf8", alpha: 0.13 },
-    { yBase: 104, amp: 24, speed: 0.013, color: level.isBonusChristmas ? "#fb7185" : "#a78bfa", alpha: 0.11 },
-    { yBase: 54, amp: 14, speed: 0.022, color: "#ffd166", alpha: level.isBonusChristmas ? 0.1 : 0.06 },
-  ];
+  const ribbons = biomeKey === "christmas"
+    ? [
+        { yBase: 66, amp: 18, speed: 0.017, color: "#34d399", alpha: 0.14 },
+        { yBase: 98, amp: 24, speed: 0.013, color: "#f5d076", alpha: 0.13 },
+        { yBase: 124, amp: 16, speed: 0.02, color: "#60a5fa", alpha: 0.11 },
+      ]
+    : biomeKey === "aurora"
+      ? [
+          { yBase: 62, amp: 22, speed: 0.018, color: "#34d399", alpha: 0.17 },
+          { yBase: 96, amp: 26, speed: 0.014, color: "#38bdf8", alpha: 0.15 },
+          { yBase: 126, amp: 16, speed: 0.021, color: "#818cf8", alpha: 0.1 },
+        ]
+      : [
+          { yBase: 72, amp: 16, speed: 0.016, color: "#38bdf8", alpha: 0.11 },
+          { yBase: 108, amp: 20, speed: 0.012, color: "#818cf8", alpha: 0.09 },
+        ];
 
   for (const r of ribbons) {
-    const step = 12;
+    const step = 10;
     for (let x = 0; x < WIDTH; x += step) {
       const wave =
         Math.sin(x * 0.008 + game.tick * r.speed) * r.amp +
-        Math.cos(x * 0.017 - game.tick * r.speed * 0.7) * (r.amp * 0.45);
+        Math.cos(x * 0.016 - game.tick * r.speed * 0.7) * (r.amp * 0.45);
       const y = Math.round(r.yBase + wave);
-      const colH = 38 + Math.round(Math.sin(x * 0.014 + game.tick * 0.02) * 14);
+      const colH = 42 + Math.round(Math.sin(x * 0.013 + game.tick * 0.02) * 14);
       const fade = Math.sin((x / WIDTH) * Math.PI);
       const grad = ctx.createLinearGradient(0, y - colH, 0, y + colH * 0.6);
       grad.addColorStop(0, "rgba(0,0,0,0)");
@@ -1762,8 +2011,26 @@ function drawAurora(level) {
   ctx.restore();
 }
 
+function drawMoonbeams(moonX, moonY) {
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  const grad = ctx.createLinearGradient(moonX, moonY, moonX - 360, HEIGHT);
+  grad.addColorStop(0, "rgba(186, 230, 253, 0.11)");
+  grad.addColorStop(0.55, "rgba(96, 165, 250, 0.04)");
+  grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(moonX - 36, moonY + 12);
+  ctx.lineTo(moonX + 46, moonY + 28);
+  ctx.lineTo(moonX - 180, HEIGHT);
+  ctx.lineTo(moonX - 420, HEIGHT);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawMountainRange(factor, fillColor, snowColor, peaks) {
-  const offset = -(game.player.x * factor) - game.tick * factor * 0.12;
+  const offset = -(game.player.x * factor) - game.tick * factor * 0.1;
   for (const peak of peaks) {
     const x = wrapX(peak.x + offset, -260, WIDTH + 260);
     const baseY = 448;
@@ -1777,22 +2044,65 @@ function drawMountainRange(factor, fillColor, snowColor, peaks) {
     ctx.closePath();
     ctx.fill();
 
-    // Neve no cume da montanha (estilo Celeste!)
+    // Lado iluminado pela lua
+    ctx.fillStyle = "rgba(147, 197, 253, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(x, topY);
+    ctx.lineTo(x + peak.w / 2, baseY);
+    ctx.lineTo(x + peak.w * 0.06, baseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Neve recortada no topo
     ctx.fillStyle = snowColor;
     ctx.beginPath();
     ctx.moveTo(x, topY);
     ctx.lineTo(x - peak.w * 0.17, topY + peak.h * 0.34);
-    ctx.lineTo(x - peak.w * 0.05, topY + peak.h * 0.26);
+    ctx.lineTo(x - peak.w * 0.05, topY + peak.h * 0.25);
     ctx.lineTo(x + peak.w * 0.04, topY + peak.h * 0.36);
-    ctx.lineTo(x + peak.w * 0.16, topY + peak.h * 0.32);
+    ctx.lineTo(x + peak.w * 0.17, topY + peak.h * 0.31);
     ctx.closePath();
     ctx.fill();
   }
 }
 
+function drawCathedralArches(factor) {
+  const offset = -(game.player.x * factor) - game.tick * factor * 0.12;
+  const baseY = 448;
+  for (let i = 0; i < 6; i += 1) {
+    const x = Math.round(wrapX(i * 210 + offset, -180, WIDTH + 180));
+    // Pilar gótico
+    ctx.fillStyle = "#181a42";
+    ctx.fillRect(x, 184, 34, baseY - 184);
+    ctx.fillStyle = "#26295e";
+    ctx.fillRect(x + 4, 184, 6, baseY - 184);
+    // Vitral ogival iluminado entre pilares
+    const wx = x + 68;
+    const wy = 236;
+    const ww = 72;
+    const wh = 128;
+    ctx.fillStyle = "rgba(245, 208, 118, 0.14)";
+    ctx.beginPath();
+    ctx.arc(wx + ww / 2, wy + ww / 2, ww / 2, Math.PI, Math.PI * 2);
+    ctx.lineTo(wx + ww, wy + wh);
+    ctx.lineTo(wx, wy + wh);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(196, 181, 253, 0.26)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // Grade do vitral
+    ctx.beginPath();
+    ctx.moveTo(wx + ww / 2, wy);
+    ctx.lineTo(wx + ww / 2, wy + wh);
+    ctx.moveTo(wx, wy + 58);
+    ctx.lineTo(wx + ww, wy + 58);
+    ctx.stroke();
+  }
+}
+
 function drawPineSilhouette(x, baseY, h, color, snowColor) {
-  const layers = 3;
-  for (let i = 0; i < layers; i += 1) {
+  for (let i = 0; i < 3; i += 1) {
     const ly = baseY - i * (h * 0.27);
     const lw = (h * 0.42) * (1 - i * 0.24);
     const lh = h * 0.42;
@@ -1803,19 +2113,18 @@ function drawPineSilhouette(x, baseY, h, color, snowColor) {
     ctx.lineTo(x + lw, ly);
     ctx.closePath();
     ctx.fill();
-
     ctx.fillStyle = snowColor;
     ctx.fillRect(Math.round(x - lw + 3), Math.round(ly - 2), Math.round((lw - 3) * 2), 2);
   }
 }
 
-function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
-  const offset = -(game.player.x * factor) - game.tick * factor * 0.22;
+function drawVillageLayer(biome, factor, wallColor, roofColor, houses) {
+  const offset = -(game.player.x * factor) - game.tick * factor * 0.2;
   const baseY = 448;
 
   for (let idx = 0; idx < houses.length; idx += 1) {
     const house = houses[idx];
-    const x = Math.round(wrapX(house.x + offset, -200, WIDTH + 120));
+    const x = Math.round(wrapX(house.x + offset, -200, WIDTH + 140));
     const topY = baseY - house.h;
 
     if (house.pine) {
@@ -1823,11 +2132,9 @@ function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
       continue;
     }
 
-    // Corpo da casinha
     ctx.fillStyle = wallColor;
     ctx.fillRect(x, topY, house.w, house.h);
 
-    // Chaminé com fumacinha pixelada subindo!
     if (house.chimney) {
       const cx = x + house.w - 22;
       const cy = topY - 26;
@@ -1835,18 +2142,16 @@ function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
       ctx.fillRect(cx, cy, 12, 22);
       ctx.fillStyle = "#dbeafe";
       ctx.fillRect(cx - 2, cy, 16, 3);
-
       for (let s = 0; s < 3; s += 1) {
-        const phase = ((game.tick * 0.025) + s * 0.34 + idx * 0.19) % 1;
+        const phase = ((game.tick * 0.022) + s * 0.34 + idx * 0.19) % 1;
         const sx = cx + 4 + Math.sin(phase * 5 + idx) * 6 + phase * 10;
-        const sy = cy - 4 - phase * 34;
+        const sy = cy - 4 - phase * 36;
         const size = 4 + Math.floor(phase * 5);
-        ctx.fillStyle = `rgba(226, 232, 240, ${(1 - phase) * 0.24})`;
+        ctx.fillStyle = `rgba(226, 232, 240, ${(1 - phase) * 0.22})`;
         ctx.fillRect(Math.round(sx), Math.round(sy), size, size);
       }
     }
 
-    // Telhado inclinado nevado
     if (house.pitched) {
       ctx.fillStyle = roofColor;
       ctx.beginPath();
@@ -1855,8 +2160,7 @@ function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
       ctx.lineTo(x + house.w + 6, topY + 2);
       ctx.closePath();
       ctx.fill();
-
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.5)";
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.52)";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(x - 6, topY + 1);
@@ -1864,24 +2168,20 @@ function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
       ctx.lineTo(x + house.w + 6, topY + 1);
       ctx.stroke();
     } else {
-      ctx.fillStyle = "rgba(224, 242, 254, 0.28)";
+      ctx.fillStyle = "rgba(224, 242, 254, 0.26)";
       ctx.fillRect(x - 2, topY, house.w + 4, 4);
     }
 
-    // Janelinhas quentes acesas (amarelo natalino aconchegante!)
     const cols = Math.max(1, Math.floor((house.w - 18) / 22));
     const rows = Math.max(1, Math.min(3, Math.floor((house.h - 24) / 28)));
     for (let r = 0; r < rows; r += 1) {
       for (let c = 0; c < cols; c += 1) {
-        if ((r + c + idx) % 3 === 2) {
-          continue;
-        }
+        if ((r + c + idx) % 3 === 2) continue;
         const wx = x + 12 + c * 22;
         const wy = topY + 14 + r * 26;
         const warm = (r + c + idx) % 2 === 0;
-        ctx.fillStyle = warm ? "rgba(255, 209, 102, 0.55)" : hexToRgba(level.skyGlow, 0.3);
+        ctx.fillStyle = warm ? "rgba(245, 208, 118, 0.52)" : hexToRgba(biome.glow, 0.25);
         ctx.fillRect(wx, wy, 10, 14);
-        // Cruz da janela
         ctx.fillStyle = wallColor;
         ctx.fillRect(wx + 4, wy, 2, 14);
         ctx.fillRect(wx, wy + 6, 10, 2);
@@ -1890,27 +2190,46 @@ function drawVillageLayer(level, factor, wallColor, roofColor, houses) {
   }
 }
 
+function drawSkyLanterns() {
+  for (const l of game.skyLanterns) {
+    const lx = Math.round(l.x);
+    const ly = Math.round(l.y);
+    const r = 10 * l.scale;
+    const glow = ctx.createRadialGradient(lx, ly, 1, lx, ly, r * 2.4);
+    glow.addColorStop(0, "rgba(255, 220, 130, 0.45)");
+    glow.addColorStop(1, "rgba(255, 180, 70, 0)");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(lx, ly, r * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f5d076";
+    ctx.fillRect(Math.round(lx - 3 * l.scale), Math.round(ly - 4 * l.scale), Math.ceil(6 * l.scale), Math.ceil(8 * l.scale));
+    ctx.fillStyle = "#fffbeb";
+    ctx.fillRect(Math.round(lx - 1.5 * l.scale), Math.round(ly - 1 * l.scale), Math.ceil(3 * l.scale), Math.ceil(4 * l.scale));
+  }
+}
+
 function drawBackground(level) {
   ctx.imageSmoothingEnabled = false;
+  const biomeKey = game.state === "menu" ? "christmas" : level.biome;
+  const biome = BIOMES[biomeKey] || BIOMES.village;
 
   const gradient = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  gradient.addColorStop(0, level.isBonusChristmas ? "#100c2b" : "#181036");
-  gradient.addColorStop(0.5, "#1f153d");
-  gradient.addColorStop(1, "#120b24");
+  gradient.addColorStop(0, biome.skyTop);
+  gradient.addColorStop(0.55, biome.skyMid);
+  gradient.addColorStop(1, biome.skyBot);
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Aurora Boreal natalina no céu!
-  drawAurora(level);
+  drawAurora(biomeKey);
 
-  // Estrelas 16-bit (algumas em formato de cruzinha brilhante)
-  for (let i = 0; i < 46; i += 1) {
-    const x = Math.round(((i * 173) + game.tick * 0.14) % WIDTH);
-    const y = (i * 83) % 210;
-    const twinkle = 0.35 + Math.sin(game.tick * 0.06 + i * 1.3) * 0.55;
-    const col = i % 4 === 0 ? `rgba(255, 243, 196, ${twinkle})` : `rgba(219, 234, 254, ${twinkle})`;
-    ctx.fillStyle = col;
-    if (i % 7 === 0) {
+  // Estrelas cintilantes
+  for (let i = 0; i < 52; i += 1) {
+    const x = Math.round(((i * 173) + game.tick * 0.12) % WIDTH);
+    const y = (i * 83) % 220;
+    const twinkle = 0.35 + Math.sin(game.tick * 0.055 + i * 1.3) * 0.55;
+    ctx.fillStyle = i % 4 === 0 ? `rgba(254, 243, 199, ${twinkle})` : `rgba(219, 234, 254, ${twinkle})`;
+    if (i % 8 === 0) {
       ctx.fillRect(x - 2, y, 6, 2);
       ctx.fillRect(x, y - 2, 2, 6);
     } else {
@@ -1918,15 +2237,15 @@ function drawBackground(level) {
     }
   }
 
-  // Lua pixelada com halo e crateras sutis
-  const playerX = game.player.x;
-  const moonX = Math.round(764 - playerX * 0.025);
-  const moonY = Math.round(104 + Math.sin(game.tick * 0.012) * 3);
-  ctx.fillStyle = hexToRgba(level.skyGlow, 0.14);
+  // Lua cheia detalhada + feixes de luar
+  const moonX = Math.round((game.state === "menu" ? 730 : 768) - game.player.x * 0.025);
+  const moonY = Math.round(98 + Math.sin(game.tick * 0.012) * 3);
+  drawMoonbeams(moonX, moonY);
+  ctx.fillStyle = hexToRgba(biome.glow, 0.13);
   ctx.beginPath();
-  ctx.arc(moonX, moonY, 92, 0, Math.PI * 2);
+  ctx.arc(moonX, moonY, 96, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "rgba(255, 248, 220, 0.22)";
+  ctx.fillStyle = "rgba(254, 243, 199, 0.2)";
   ctx.beginPath();
   ctx.arc(moonX, moonY, 46, 0, Math.PI * 2);
   ctx.fill();
@@ -1934,45 +2253,48 @@ function drawBackground(level) {
   ctx.beginPath();
   ctx.arc(moonX, moonY, 30, 0, Math.PI * 2);
   ctx.fill();
-  // Crateras pixeladas
   ctx.fillStyle = "#fde68a";
   ctx.fillRect(moonX - 12, moonY - 8, 8, 6);
   ctx.fillRect(moonX + 6, moonY + 4, 10, 8);
   ctx.fillRect(moonX - 6, moonY + 10, 6, 6);
 
-  // Camada 1: Montanhas nevadas ao longe (estilo Celeste)
-  drawMountainRange(0.035, "#191233", "rgba(219, 234, 254, 0.22)", [
+  if (biomeKey === "aurora" || biomeKey === "christmas") {
+    drawSkyLanterns();
+  }
+
+  drawMountainRange(0.035, biome.mountain, "rgba(219, 234, 254, 0.22)", [
     { x: 110, w: 320, h: 175 },
     { x: 370, w: 380, h: 215 },
     { x: 670, w: 340, h: 185 },
     { x: 960, w: 360, h: 205 },
   ]);
 
-  // Camada 2: Cidadezinha natalina e pinheiros ao fundo
-  drawVillageLayer(level, 0.08, "#1b1331", "#281c47", [
-    { x: 20, w: 74, h: 112, pitched: true },
-    { x: 110, w: 54, h: 118, pine: true },
-    { x: 190, w: 86, h: 138, pitched: false },
-    { x: 310, w: 60, h: 104, pine: true },
-    { x: 390, w: 84, h: 124, pitched: true, chimney: true },
-    { x: 520, w: 94, h: 150, pitched: false },
-    { x: 650, w: 56, h: 114, pine: true },
-    { x: 730, w: 92, h: 132, pitched: true, chimney: true },
-    { x: 870, w: 72, h: 120, pitched: false },
-  ]);
+  if (biomeKey === "cathedral") {
+    drawCathedralArches(0.09);
+  } else {
+    drawVillageLayer(biome, 0.08, biome.villageFar, biome.roof, [
+      { x: 20, w: 74, h: 112, pitched: true },
+      { x: 110, w: 54, h: 118, pine: true },
+      { x: 190, w: 86, h: 138, pitched: false },
+      { x: 310, w: 60, h: 104, pine: true },
+      { x: 390, w: 84, h: 124, pitched: true, chimney: true },
+      { x: 520, w: 94, h: 150, pitched: false },
+      { x: 650, w: 56, h: 114, pine: true },
+      { x: 730, w: 92, h: 132, pitched: true, chimney: true },
+      { x: 870, w: 72, h: 120, pitched: false },
+    ]);
 
-  // Camada 3: Telhados próximos com chaminés soltando fumacinha
-  drawVillageLayer(level, 0.15, "#24183d", "#342357", [
-    { x: 40, w: 108, h: 92, pitched: true, chimney: true },
-    { x: 210, w: 68, h: 96, pine: true },
-    { x: 310, w: 118, h: 104, pitched: true, chimney: true },
-    { x: 495, w: 96, h: 86, pitched: false },
-    { x: 640, w: 114, h: 108, pitched: true, chimney: true },
-    { x: 820, w: 70, h: 92, pine: true },
-  ]);
+    drawVillageLayer(biome, 0.14, biome.villageNear, biome.roof, [
+      { x: 40, w: 108, h: 92, pitched: true, chimney: true },
+      { x: 210, w: 68, h: 96, pine: true },
+      { x: 310, w: 118, h: 104, pitched: true, chimney: true },
+      { x: 495, w: 96, h: 86, pitched: false },
+      { x: 640, w: 114, h: 108, pitched: true, chimney: true },
+      { x: 820, w: 70, h: 92, pine: true },
+    ]);
+  }
 
-  // Solo escuro ao fundo
-  ctx.fillStyle = "#0b0716";
+  ctx.fillStyle = "#040814";
   ctx.fillRect(0, 448, WIDTH, HEIGHT - 448);
 
   drawSnowflakes();
@@ -1987,7 +2309,7 @@ function drawSnowflakes() {
       ctx.fillRect(fx - 2, fy, 6, 2);
       ctx.fillRect(fx, fy - 2, 2, 6);
     } else {
-      const s = flake.size > 2.6 ? 3 : 2;
+      const s = flake.size > 2.5 ? 3 : 2;
       ctx.fillRect(fx, fy, s, s);
     }
   }
@@ -1996,27 +2318,22 @@ function drawSnowflakes() {
 function wrapX(value, min, max) {
   const span = max - min;
   let result = value;
-  while (result < min) {
-    result += span;
-  }
-  while (result > max) {
-    result -= span;
-  }
+  while (result < min) result += span;
+  while (result > max) result -= span;
   return result;
 }
 
 function drawFairyLights(x, y, width) {
-  const colors = ["#ff3b6b", "#ffd166", "#4ade80", "#38bdf8"];
+  const colors = ["#f43f5e", "#f5d076", "#34d399", "#38bdf8"];
   const spacing = 20;
   const count = Math.max(2, Math.floor((width - 10) / spacing));
   ctx.strokeStyle = "rgba(226, 232, 240, 0.22)";
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(x + 6, y);
   for (let i = 0; i <= count; i += 1) {
     const lx = x + 6 + (i * (width - 12)) / count;
-    const sag = i % 2 === 0 ? 1 : 5;
-    ctx.lineTo(lx, y + sag);
+    ctx.lineTo(lx, y + (i % 2 === 0 ? 1 : 5));
   }
   ctx.stroke();
 
@@ -2035,13 +2352,12 @@ function drawFairyLights(x, y, width) {
 }
 
 function drawLevel(level) {
-  // Árvore de Natal gigante pixelada na Fase 4 Bônus
   if (level.treePos) {
     drawChristmasTree(level.treePos.x, level.treePos.y, 0.94, game.endingUnlocked);
   }
 
   for (const platform of level.platforms) {
-    drawPlatform(platform);
+    drawPlatform(platform, level);
   }
 
   for (const hazard of level.hazards) {
@@ -2056,12 +2372,9 @@ function drawLevel(level) {
 
   drawCheckpoint(level.checkpoint);
 
-  // Corações coletáveis
-  if (level.hearts) {
-    for (const heart of level.hearts) {
-      if (!game.collectedHearts.has(heart.id)) {
-        drawCollectibleHeart(heart);
-      }
+  for (const heart of level.hearts) {
+    if (!game.collectedHearts.has(heart.id)) {
+      drawCollectibleHeart(heart);
     }
   }
 
@@ -2072,7 +2385,6 @@ function drawLevel(level) {
   drawGoal(level.goal);
   drawPlayer(getRenderedPlayer());
 
-  // Flashes
   for (const flash of game.flashes) {
     const ratio = Math.max(0, Math.min(1, flash.life / (flash.maxLife || 24)));
     ctx.strokeStyle = hexToRgba(flash.color, ratio * 0.88);
@@ -2082,7 +2394,6 @@ function drawLevel(level) {
     ctx.stroke();
   }
 
-  // Partículas pixeladas (quadradinhos brilhantes e corações pixel)
   for (const particle of game.particles) {
     if (particle.shape === "heart") {
       drawHeartShape(particle.x, particle.y, particle.radius * 1.4, particle.color);
@@ -2093,9 +2404,8 @@ function drawLevel(level) {
     }
   }
 
-  // Textos flutuantes (+❤️)
   ctx.textAlign = "center";
-  ctx.font = "bold 16px Arial";
+  ctx.font = `700 15px ${FONT}`;
   for (const ft of game.floatingTexts) {
     const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
     ctx.fillStyle = hexToRgba(ft.color, alpha);
@@ -2108,75 +2418,94 @@ function drawLevel(level) {
   }
 }
 
-function drawPlatform(platform) {
-  const x = Math.round(platform.x);
+function drawPlatform(platform, level) {
+  if (platform.falling && platform.fallState === "gone") {
+    // Contorno fantasma pontilhado mostrando que a ponte de neve volta em breve
+    ctx.save();
+    ctx.strokeStyle = "rgba(186, 230, 253, 0.25)";
+    ctx.setLineDash([5, 5]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(platform.x + 2, platform.y + 2, platform.width - 4, platform.height - 4);
+    ctx.restore();
+    return;
+  }
+
+  const biome = getBiome(level);
+  const shakeX = platform.falling && platform.fallState === "shaking" ? Math.round(Math.sin(game.tick * 1.8) * 2.5) : 0;
+  const x = Math.round(platform.x + shakeX);
   const y = Math.round(platform.y);
   const w = Math.round(platform.width);
   const h = Math.round(platform.height);
 
-  // Contorno escuro 16-bit
-  ctx.fillStyle = "#0e081a";
+  // Contorno 16-bit
+  ctx.fillStyle = "#060b18";
   ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
 
   if (platform.moving) {
-    // Plataforma mágica de cristal de gelo & ouro (Fase 4)
-    ctx.fillStyle = "#1e3a5f";
+    ctx.fillStyle = "#16335b";
     ctx.fillRect(x, y, w, h);
     ctx.fillStyle = "#0284c7";
     ctx.fillRect(x + 2, y + 6, w - 4, h - 8);
     ctx.fillStyle = "#38bdf8";
     ctx.fillRect(x + 4, y + 8, w - 8, 3);
-    // Runas douradas
     for (let rx = x + 12; rx < x + w - 12; rx += 22) {
-      ctx.fillStyle = "#ffd166";
+      ctx.fillStyle = "#f5d076";
       ctx.fillRect(rx, y + 9, 8, 4);
     }
-  } else {
-    // Alvenaria pixelada (tijolinhos de pedra escura)
-    ctx.fillStyle = "#261a3b";
+  } else if (platform.falling) {
+    // Ponte de neve frágil (azul-gelo claro com rachaduras)
+    ctx.fillStyle = platform.fallState === "shaking" ? "#7dd3fc" : "#38bdf8";
     ctx.fillRect(x, y, w, h);
-
+    ctx.fillStyle = "#bae6fd";
+    ctx.fillRect(x + 2, y + 4, w - 4, 6);
+    ctx.fillStyle = "#0369a1";
+    ctx.fillRect(x, y + h - 4, w, 4);
+    // Rachaduras sutis
+    ctx.fillStyle = "#0c4a6e";
+    for (let cx = x + 18; cx < x + w - 14; cx += 28) {
+      ctx.fillRect(cx, y + 6, 2, 6);
+      ctx.fillRect(cx + 2, y + 10, 4, 2);
+    }
+  } else {
+    // Alvenaria detalhada por bioma
+    ctx.fillStyle = biome.brick;
+    ctx.fillRect(x, y, w, h);
     const brickW = 16;
     const brickH = 10;
     for (let by = y + 6; by < y + h - 2; by += brickH) {
       const rowIdx = Math.floor((by - y) / brickH);
       const startOffset = (rowIdx % 2) * 8;
-      // Linha horizontal de rejunte
-      ctx.fillStyle = "#170f26";
+      ctx.fillStyle = biome.brickLine;
       ctx.fillRect(x, by, w, 2);
       for (let bx = x + startOffset; bx < x + w - 2; bx += brickW) {
-        ctx.fillStyle = "#170f26";
+        ctx.fillStyle = biome.brickLine;
         ctx.fillRect(bx, by, 2, Math.min(brickH, y + h - by));
-        // Brilho sutil no tijolinho
         if ((bx + by) % 3 === 0 && bx + 10 < x + w) {
-          ctx.fillStyle = "#352552";
+          ctx.fillStyle = biome.brickLight;
           ctx.fillRect(bx + 3, by + 3, 6, 3);
         }
       }
     }
-
-    // Friso de madeira/pedra na base das plataformas aéreas
     if (h <= 24) {
-      ctx.fillStyle = "#140d21";
+      ctx.fillStyle = biome.brickLine;
       ctx.fillRect(x, y + h - 3, w, 3);
     }
   }
 
-  // Neve fofa ondulada (scalloped 16-bit snowcap!)
+  // Neve fofa no topo
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(x, y - 2, w, 5);
   ctx.fillStyle = "#dbeafe";
   ctx.fillRect(x + 2, y + 2, w - 4, 3);
   for (let sx = x + 4; sx < x + w - 8; sx += 14) {
-    const drop = (Math.floor(sx / 14) % 2 === 0) ? 4 : 2;
+    const drop = Math.floor(sx / 14) % 2 === 0 ? 4 : 2;
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(sx, y + 3, 8, drop);
     ctx.fillStyle = "#93c5fd";
     ctx.fillRect(sx + 1, y + 3 + drop, 6, 2);
   }
 
-  // Pingentes de gelo (icicles) + pisca-piscas nas plataformas aéreas
-  if (h <= 24) {
+  if (h <= 24 && !platform.falling) {
     for (let ix = x + 14; ix < x + w - 14; ix += 32) {
       ctx.fillStyle = "#bae6fd";
       ctx.fillRect(ix, y + h + 1, 4, 5);
@@ -2194,15 +2523,11 @@ function drawTrampoline(tramp) {
   const w = Math.round(tramp.width + tramp.squish * 6);
   const h = Math.round(tramp.height - squishOffset);
 
-  // Brilho dourado suave
-  ctx.fillStyle = "rgba(255, 209, 102, 0.2)";
+  ctx.fillStyle = "rgba(245, 208, 118, 0.2)";
   ctx.fillRect(x - 4, y - 6, w + 8, h + 8);
-
-  // Contorno 16-bit
-  ctx.fillStyle = "#180b1f";
+  ctx.fillStyle = "#080c1c";
   ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
 
-  // Caixa de presente com sombreamento 3D
   ctx.fillStyle = tramp.box || "#e11d48";
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
@@ -2210,32 +2535,28 @@ function drawTrampoline(tramp) {
   ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
   ctx.fillRect(x + w - 6, y, 6, h);
 
-  // Tampa superior mais clara
   ctx.fillStyle = tramp.box || "#e11d48";
   ctx.fillRect(x - 2, y, w + 4, 7);
-  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
   ctx.fillRect(x - 2, y, w + 4, 2);
 
-  // Fitas
-  ctx.fillStyle = tramp.ribbon || "#ffd166";
+  ctx.fillStyle = tramp.ribbon || "#f5d076";
   ctx.fillRect(x + Math.floor(w / 2) - 4, y, 8, h);
   ctx.fillRect(x, y + Math.floor(h / 2) - 2, w, 5);
   ctx.fillStyle = "#fffbeb";
   ctx.fillRect(x + Math.floor(w / 2) - 2, y, 2, h);
 
-  // Lacinho pixelado no topo
   const mid = x + Math.floor(w / 2);
-  ctx.fillStyle = "#180b1f";
+  ctx.fillStyle = "#080c1c";
   ctx.fillRect(mid - 12, y - 8, 24, 8);
-  ctx.fillStyle = tramp.ribbon || "#ffd166";
+  ctx.fillStyle = tramp.ribbon || "#f5d076";
   ctx.fillRect(mid - 10, y - 6, 8, 5);
   ctx.fillRect(mid + 2, y - 6, 8, 5);
   ctx.fillStyle = "#fffbeb";
   ctx.fillRect(mid - 2, y - 5, 4, 4);
 
-  // Setinha pixelada animada indicando pula-pula
   const bob = Math.round(Math.sin(game.tick * 0.14) * 3);
-  ctx.fillStyle = "#ffd166";
+  ctx.fillStyle = "#f5d076";
   ctx.fillRect(mid - 2, y - 20 + bob, 4, 2);
   ctx.fillRect(mid - 4, y - 18 + bob, 8, 2);
   ctx.fillRect(mid - 6, y - 16 + bob, 12, 2);
@@ -2246,11 +2567,11 @@ function drawCollectibleHeart(heart) {
   const pulse = 1 + Math.sin(game.tick * 0.12 + heart.y) * 0.08;
   const hx = Math.round(heart.x);
   const hy = Math.round(heart.y + bob);
-  ctx.fillStyle = "rgba(255, 59, 107, 0.24)";
+  ctx.fillStyle = "rgba(244, 63, 94, 0.24)";
   ctx.beginPath();
   ctx.arc(hx, hy, 15 * pulse, 0, Math.PI * 2);
   ctx.fill();
-  drawHeartShape(hx, hy, 10.5 * pulse, "#ff3b6b");
+  drawHeartShape(hx, hy, 10.5 * pulse, "#f43f5e");
 }
 
 function drawHazard(hazard) {
@@ -2261,8 +2582,7 @@ function drawHazard(hazard) {
     const y = Math.round(hazard.y);
     const h = Math.round(hazard.height);
 
-    // Contorno escuro cristalino
-    ctx.fillStyle = "#2b0918";
+    ctx.fillStyle = "#240a18";
     ctx.beginPath();
     ctx.moveTo(x - 1, y + h);
     ctx.lineTo(x + spikeWidth / 2, y - 2);
@@ -2270,7 +2590,6 @@ function drawHazard(hazard) {
     ctx.closePath();
     ctx.fill();
 
-    // Lado esquerdo brilhante (cristal rosa-gelo)
     ctx.fillStyle = "#fb7185";
     ctx.beginPath();
     ctx.moveTo(x + 1, y + h);
@@ -2279,7 +2598,6 @@ function drawHazard(hazard) {
     ctx.closePath();
     ctx.fill();
 
-    // Lado direito sombreado
     ctx.fillStyle = "#be123c";
     ctx.beginPath();
     ctx.moveTo(x + spikeWidth / 2, y + 1);
@@ -2288,57 +2606,50 @@ function drawHazard(hazard) {
     ctx.closePath();
     ctx.fill();
 
-    // Pontinha brilhante branca
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(x + Math.floor(spikeWidth / 2) - 1, y + 2, 2, 4);
   }
 }
 
 function drawCheckpoint(checkpoint) {
-  if (!checkpoint) {
-    return;
-  }
-
+  if (!checkpoint) return;
   const active = game.activeCheckpoint === checkpoint;
   const x = Math.round(checkpoint.x);
   const y = Math.round(checkpoint.y);
   const h = Math.round(checkpoint.height);
 
-  // Poste estilo lampião natalino pixelado!
-  ctx.fillStyle = "#120c1c";
+  ctx.fillStyle = "#080c1c";
   ctx.fillRect(x + 8, y - 4, 8, h + 4);
   ctx.fillStyle = "#475569";
   ctx.fillRect(x + 10, y - 2, 4, h + 2);
   ctx.fillStyle = "#94a3b8";
   ctx.fillRect(x + 10, y - 2, 2, h);
-
-  // Base do lampião
   ctx.fillStyle = "#334155";
   ctx.fillRect(x + 5, y + h - 6, 14, 6);
 
-  // Lanterna no topo
   const lanternY = y - 10;
   if (active) {
-    const glow = 0.35 + Math.sin(game.tick * 0.1) * 0.18;
-    ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
+    const glow = 0.35 + Math.sin(game.tick * 0.1) * 0.16;
+    const halo = ctx.createRadialGradient(x + 12, lanternY + 4, 2, x + 12, lanternY + 4, 28);
+    halo.addColorStop(0, `rgba(245, 208, 118, ${glow})`);
+    halo.addColorStop(1, "rgba(245, 208, 118, 0)");
+    ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(x + 12, lanternY + 4, 22, 0, Math.PI * 2);
+    ctx.arc(x + 12, lanternY + 4, 28, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = "#120c1c";
+  ctx.fillStyle = "#080c1c";
   ctx.fillRect(x + 4, lanternY - 4, 16, 16);
-  ctx.fillStyle = active ? "#ffd166" : "#475569";
+  ctx.fillStyle = active ? "#f5d076" : "#475569";
   ctx.fillRect(x + 6, lanternY - 2, 12, 12);
   if (active) {
     ctx.fillStyle = "#fffbeb";
     ctx.fillRect(x + 8, lanternY, 6, 6);
   }
-  // Chapéuzinho de neve no lampião
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(x + 3, lanternY - 6, 18, 3);
 
-  // Bandeirinha lateral
-  ctx.fillStyle = active ? "#4ade80" : "#ff4d6d";
+  ctx.fillStyle = active ? "#34d399" : "#f43f5e";
   ctx.fillRect(x + 16, y + 8, 12, 8);
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(x + 18, y + 10, 4, 4);
@@ -2351,26 +2662,26 @@ function drawKey(key) {
 
   if (key.isStar) {
     const glow = 0.34 + Math.sin(game.tick * 0.12) * 0.16;
-    ctx.fillStyle = `rgba(255, 209, 102, ${glow})`;
+    ctx.fillStyle = `rgba(245, 208, 118, ${glow})`;
     ctx.beginPath();
     ctx.arc(kx + 12, ky + 12, 24, 0, Math.PI * 2);
     ctx.fill();
-    drawStarShape(kx + 12, ky + 12, 15, 6, "#ffd166");
+    drawStarShape(kx + 12, ky + 12, 15, 6, "#f5d076");
     return;
   }
 
-  ctx.fillStyle = hexToRgba(key.color, 0.26);
+  ctx.fillStyle = hexToRgba(key.color, 0.25);
   ctx.beginPath();
   ctx.arc(kx + 18, ky + 9, 20, 0, Math.PI * 2);
   ctx.fill();
 
-  const pal = {
-    k: "#26122c",
-    W: "#ffffff",
-    Y: key.color,
-    G: key.color === "#87f0ff" ? "#0284c7" : "#d97706",
-  };
-  drawPixelGrid(PIXEL_KEY_GRID, pal, kx, ky, 2);
+  drawPixelGrid(
+    PIXEL_KEY_GRID,
+    { k: "#181028", W: "#ffffff", Y: key.color, G: key.color === "#93c5fd" ? "#2563eb" : "#d97706" },
+    kx,
+    ky,
+    2
+  );
 }
 
 function drawGoal(goal) {
@@ -2387,21 +2698,18 @@ function drawGoal(goal) {
       drawChromaticGlow(gx + gw / 2, gy + gh / 2, Math.max(gw, gh) + 20, "#38bdf8", 0.22 + glow * 0.15);
     }
 
-    // Arco de pedra pixelado do portal
-    ctx.fillStyle = "#120c1c";
+    ctx.fillStyle = "#080c1c";
     ctx.fillRect(gx - 6, gy - 8, gw + 12, gh + 8);
-    ctx.fillStyle = "#3b2c59";
+    ctx.fillStyle = "#2b3a66";
     ctx.fillRect(gx - 4, gy - 6, gw + 8, gh + 6);
-    // Neve no topo do arco
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(gx - 5, gy - 8, gw + 10, 4);
 
-    // Interior do portal (vórtice pixelado quando aberto!)
-    ctx.fillStyle = unlocked ? "#0c2d48" : "#181126";
+    ctx.fillStyle = unlocked ? "#092647" : "#111930";
     ctx.fillRect(gx + 2, gy + 2, gw - 4, gh - 2);
 
     if (unlocked) {
-      const rings = ["#38bdf8", "#818cf8", "#f472b6", "#fef08a"];
+      const rings = ["#38bdf8", "#60a5fa", "#c4b5fd", "#fef08a"];
       for (let i = 0; i < 4; i += 1) {
         const inset = 4 + i * 4;
         const pulse = Math.round(Math.sin(game.tick * 0.14 - i * 0.9) * 2);
@@ -2409,10 +2717,8 @@ function drawGoal(goal) {
         ctx.lineWidth = 2;
         ctx.strokeRect(gx + inset + pulse, gy + inset, Math.max(4, gw - inset * 2 - pulse * 2), Math.max(6, gh - inset * 2));
       }
-      // Estrelinha dourada no topo do arco quando aberto
-      drawStarShape(gx + gw / 2, gy - 12, 8, 3.5, "#ffd166");
+      drawStarShape(gx + gw / 2, gy - 12, 8, 3.5, "#f5d076");
     } else {
-      // Cadeadozinho fechado
       ctx.fillStyle = "#64748b";
       ctx.fillRect(gx + gw / 2 - 5, gy + gh / 2 - 2, 10, 8);
       ctx.strokeStyle = "#94a3b8";
@@ -2422,34 +2728,29 @@ function drawGoal(goal) {
     return;
   }
 
-  // Resgate natalino: Garoto Emo dentro de um Globo de Neve Mágico!
+  // Globo de neve mágico do resgate final
   const hugging = game.state === "cutscene" && game.cutsceneTimer > 70;
   drawBoy(gx + (hugging ? 26 : 18), gy + 74, hugging);
 
   if (game.endingUnlocked) {
     const glow = 0.2 + Math.sin(game.tick * 0.1) * 0.1;
     if (game.cageOpenProgress < 0.95) {
-      const fade = 1 - game.cageOpenProgress;
-      ctx.strokeStyle = hexToRgba("#ffd166", fade);
+      ctx.strokeStyle = hexToRgba("#f5d076", 1 - game.cageOpenProgress);
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.arc(gx + gw / 2, gy + gh - 56, 54 + game.cageOpenProgress * 22, Math.PI, Math.PI * 2);
       ctx.stroke();
     }
-    // Base dourada do globo
     ctx.fillStyle = "#b45309";
     ctx.fillRect(gx - 4, gy + gh - 8, gw + 8, 8);
-    ctx.fillStyle = `rgba(255, 209, 102, ${0.7 + glow})`;
+    ctx.fillStyle = `rgba(245, 208, 118, ${0.7 + glow})`;
     ctx.fillRect(gx, gy + gh - 6, gw, 4);
-
     if (hugging) {
-      const heartBob = Math.sin(game.tick * 0.14) * 4;
-      drawHeartShape(gx + 34, gy + 54 + heartBob, 11, "#ff3b6b");
+      drawHeartShape(gx + 34, gy + 54 + Math.sin(game.tick * 0.14) * 4, 11, "#f43f5e");
     }
     return;
   }
 
-  // Globo de Neve de vidro fechado (16-bit mágico!)
   const cx = gx + gw / 2;
   const cy = gy + gh - 46;
   const r = 46;
@@ -2462,7 +2763,7 @@ function drawGoal(goal) {
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = "rgba(186, 230, 253, 0.72)";
+  ctx.strokeStyle = "rgba(186, 230, 253, 0.78)";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.arc(cx, cy, r, Math.PI, Math.PI * 2);
@@ -2471,43 +2772,41 @@ function drawGoal(goal) {
   ctx.closePath();
   ctx.stroke();
 
-  // Reflexo de vidro no globo
-  ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+  ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
   ctx.fillRect(cx - 28, cy - 26, 6, 14);
   ctx.fillRect(cx - 22, cy - 34, 8, 5);
 
-  // Base dourada ornamentada do globo
   ctx.fillStyle = "#451a03";
   ctx.fillRect(gx - 6, gy + gh - 10, gw + 12, 10);
   ctx.fillStyle = "#d97706";
   ctx.fillRect(gx - 4, gy + gh - 8, gw + 8, 8);
-  ctx.fillStyle = "#ffd166";
+  ctx.fillStyle = "#f5d076";
   ctx.fillRect(gx, gy + gh - 6, gw, 3);
 }
 
 // ============================================================================
-// SPRITES PIXEL ART 16-BIT (DUDA DE OLHOS AZUIS + FELIPE EMO)
+// SPRITES PIXEL ART DETALHADOS (DUDA OLHOS AZUIS + CABELO COM FÍSICA CELESTE)
 // ============================================================================
 const DUDA_PALETTE = {
-  k: "#140c20", // contorno escuro
-  R: "#dc2626", // gorro vermelho
-  r: "#f87171", // brilho gorro
-  W: "#ffffff", // branco neve / brilho olho / pompom
-  w: "#cbd5e1", // sombra branco
-  H: "#b45309", // cabelo ruivo sombra
-  h: "#ea580c", // cabelo ruivo principal
-  l: "#fb923c", // brilho ruivo
-  S: "#fde2d6", // pele clara
-  s: "#f2bfa8", // pele sombra
-  p: "#fb7185", // bochecha rosada
-  B: "#1d4ed8", // olho azul profundo
-  b: "#38bdf8", // olho azul brilhante!
-  C: "#e11d48", // cachecol vermelho
-  c: "#fb7185", // cachecol brilho
-  J: "#1e1633", // casaco emo escuro
-  j: "#332654", // destaque casaco
-  P: "#ff5c8a", // coração na blusa
-  t: "#2f2442", // botinha
+  k: "#0e0a1a",
+  R: "#dc2626",
+  r: "#f87171",
+  W: "#ffffff",
+  w: "#cbd5e1",
+  H: "#b45309",
+  h: "#ea580c",
+  l: "#fb923c",
+  S: "#fde2d6",
+  s: "#f2bfa8",
+  p: "#fb7185",
+  B: "#1d4ed8",
+  b: "#38bdf8",
+  C: "#e11d48",
+  c: "#fb7185",
+  J: "#191c33",
+  j: "#2e355c",
+  P: "#f43f5e",
+  t: "#292d4a",
 };
 
 const DUDA_IDLE = [
@@ -2646,27 +2945,27 @@ const DUDA_JUMP = [
 ];
 
 const FELIPE_PALETTE = {
-  k: "#120b1e",
-  R: "#dc2626", // gorro vermelho
-  r: "#f87171", // brilho gorro
-  W: "#ffffff", // pompom / borda gorro
+  k: "#0e0a1a",
+  R: "#dc2626",
+  r: "#f87171",
+  W: "#ffffff",
   w: "#cbd5e1",
-  H: "#14111f", // cabelo preto emo
-  h: "#2b2440", // brilho cabelo preto
-  M: "#e11d48", // mecha vermelha
+  H: "#111322",
+  h: "#262b47",
+  M: "#e11d48",
   m: "#fb7185",
-  S: "#f3d4c4", // pele
+  S: "#f3d4c4",
   s: "#dfbaa6",
-  G: "#7dd3fc", // armação óculos
-  g: "#e0f2fe", // brilho lente
-  E: "#0f172a", // olhos
-  b: "#4a3843", // barbinha
-  L: "#fb7185", // sorriso feliz
-  V: "#16a34a", // cachecol verde
-  Y: "#ffd166", // detalhe dourado cachecol
-  J: "#1b142c", // roupa preta emo
-  j: "#332652",
-  P: "#ff5c8a", // detalhe rosa camiseta
+  G: "#7dd3fc",
+  g: "#e0f2fe",
+  E: "#0f172a",
+  b: "#4a3843",
+  L: "#fb7185",
+  V: "#16a34a",
+  Y: "#f5d076",
+  J: "#161a30",
+  j: "#2e355c",
+  P: "#f43f5e",
 };
 
 const FELIPE_IDLE = [
@@ -2735,14 +3034,26 @@ function drawPlayer(player, customScale = 1) {
   const bob = airborne ? 0 : Math.sin(game.tick * (running ? 0.42 : 0.08)) * 1.2;
   const squash = player.squashTimer ? (player.squashTimer / 8) * 0.1 : 0;
 
-  let sprite = DUDA_IDLE;
-  if (airborne) {
-    sprite = DUDA_JUMP;
-  } else if (running) {
-    sprite = runToggle ? DUDA_RUN_A : DUDA_RUN_B;
-  } else if (blink) {
-    sprite = DUDA_BLINK;
+  // Cauda de cabelo ruivo com física dinâmica (estilo Madeline em Celeste!)
+  if (player.hairNodes && customScale === 1) {
+    for (let i = player.hairNodes.length - 1; i >= 0; i -= 1) {
+      const node = player.hairNodes[i];
+      const r = 6 - i * 1.1;
+      ctx.fillStyle = "#0e0a1a";
+      ctx.fillRect(Math.round(node.x - r - 1), Math.round(node.y - r - 1), Math.round(r * 2 + 2), Math.round(r * 2 + 2));
+      ctx.fillStyle = i < 2 ? "#ea580c" : "#c2410c";
+      ctx.fillRect(Math.round(node.x - r), Math.round(node.y - r), Math.round(r * 2), Math.round(r * 2));
+      if (i === 0) {
+        ctx.fillStyle = "#fb923c";
+        ctx.fillRect(Math.round(node.x - r + 1), Math.round(node.y - r + 1), 4, 3);
+      }
+    }
   }
+
+  let sprite = DUDA_IDLE;
+  if (airborne) sprite = DUDA_JUMP;
+  else if (running) sprite = runToggle ? DUDA_RUN_A : DUDA_RUN_B;
+  else if (blink) sprite = DUDA_BLINK;
 
   const px = 2.25 * customScale;
   const spriteW = 18 * px;
@@ -2780,142 +3091,88 @@ function getRenderedPlayer() {
 }
 
 // ============================================================================
-// HUD & TELAS
+// CENA DO MENU PRINCIPAL, HUD ESTILO KINGDOM HEARTS, CUTSCENE & VITÓRIA
 // ============================================================================
+function drawMenuScene() {
+  // Vitral giratório Station of Awakening na direita (composição assimétrica KH!)
+  drawStainedGlassRosette(710, 240, 178, 0.34);
+
+  // Penhasco nevado na direita onde Duda e Felipe aguardam sob a Árvore de Natal
+  drawPlatform({ x: 542, y: 404, width: 422, height: 140 }, levels[9]);
+  drawChristmasTree(792, 404, 1.08, true);
+  drawPlayer({ x: 604, y: 352, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.28);
+  drawBoy(674, 326, true, 1.22);
+
+  // Coração sutil pulsando entre os dois
+  const hPulse = 1 + Math.sin(game.tick * 0.08) * 0.1;
+  drawHeartShape(658, 304 + Math.sin(game.tick * 0.07) * 4, 8 * hPulse, "#f43f5e");
+}
+
 function drawHud(level) {
-  ctx.fillStyle = "rgba(18, 12, 32, 0.88)";
-  ctx.fillRect(16, 14, 320, 110);
-  ctx.strokeStyle = "rgba(255, 209, 102, 0.25)";
+  const biome = getBiome(level);
+
+  // Barra de status KH no canto superior esquerdo (chanfrada, azul-real, borda prata)
+  ctx.save();
+  ctx.fillStyle = "rgba(4, 14, 36, 0.84)";
+  ctx.beginPath();
+  ctx.moveTo(14, 12);
+  ctx.lineTo(318, 12);
+  ctx.lineTo(302, 74);
+  ctx.lineTo(14, 74);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(164, 206, 255, 0.45)";
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(16, 14, 320, 110);
+  ctx.stroke();
+
+  // Faixa lateral dourada
+  ctx.fillStyle = biome.accent;
+  ctx.fillRect(14, 12, 4, 62);
+
+  // Linha superior: Número da fase + Nome
+  ctx.fillStyle = "#f5d076";
+  ctx.font = `800 11px ${FONT}`;
+  ctx.fillText(`FASE ${String(game.levelIndex + 1).padStart(2, "0")}/${levels.length}`, 28, 30);
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 19px Arial";
-  ctx.fillText(level.name, 30, 40);
+  ctx.font = `700 15px ${FONT}`;
+  ctx.fillText(level.name.toUpperCase(), 102, 30);
 
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#e8dcf4";
-  ctx.fillText(`Fase ${game.levelIndex + 1}/${levels.length}`, 30, 64);
-  ctx.fillStyle = "#ff8fab";
-  ctx.fillText(`❤️ ${game.collectedHearts.size}/${TOTAL_HEARTS}`, 128, 64);
-  ctx.fillStyle = "#cbd5e1";
-  ctx.fillText(`Quedas: ${game.deaths}`, 226, 64);
+  // Linha inferior: Corações, Chave/Estrela, Checkpoint
+  drawHeartShape(35, 52, 6.2, "#f43f5e");
+  ctx.fillStyle = "#f8fafc";
+  ctx.font = `700 12px ${FONT}`;
+  ctx.fillText(`${game.collectedHearts.size}/${TOTAL_HEARTS}`, 47, 57);
 
-  const keyLabel = level.key.isStar ? "Estrela" : "Chave";
-  ctx.fillStyle = game.collectedKey ? "#4ade80" : "#ffd166";
-  ctx.fillText(game.collectedKey ? `${keyLabel}: ok ✓` : `${keyLabel}: faltando`, 30, 88);
+  const keyLabel = level.key.isStar ? "ESTRELA" : "CHAVE";
+  ctx.fillStyle = game.collectedKey ? "#4ade80" : "#f5d076";
+  ctx.font = `700 11px ${FONT}`;
+  ctx.fillText(game.collectedKey ? `${keyLabel} OK` : keyLabel, 108, 57);
 
-  ctx.fillStyle = game.activeCheckpoint ? "#87f0ff" : "#94a3b8";
-  ctx.fillText(game.activeCheckpoint ? "Checkpoint: ativo ✓" : "Checkpoint: nenhum", 30, 110);
+  ctx.fillStyle = game.activeCheckpoint ? "#93c5fd" : "rgba(148, 163, 184, 0.72)";
+  ctx.fillText(game.activeCheckpoint ? "CHECKPOINT OK" : "SEM CHECKPOINT", 190, 57);
+  ctx.restore();
 }
 
 function drawCenteredBanner(text) {
-  const bannerWidth = 376;
-  const bannerX = WIDTH - bannerWidth - 16;
-  const paddingX = 16;
-  const lineHeight = 19;
-  const lines = wrapTextLines(text, bannerWidth - paddingX * 2, "15px Arial");
-  const bannerHeight = Math.max(52, 22 + lines.length * lineHeight);
-  ctx.fillStyle = "rgba(18, 12, 32, 0.9)";
-  ctx.fillRect(bannerX, 14, bannerWidth, bannerHeight);
-  ctx.strokeStyle = "rgba(255, 209, 102, 0.28)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(bannerX, 14, bannerWidth, bannerHeight);
-  ctx.fillStyle = "#fdf4ff";
-  ctx.font = "15px Arial";
-  ctx.textAlign = "center";
-  lines.forEach((line, index) => {
-    const y = 36 + index * lineHeight;
-    ctx.fillText(line, bannerX + bannerWidth / 2, y);
-  });
-  ctx.textAlign = "left";
-}
-
-function wrapTextLines(text, maxWidth, font) {
   ctx.save();
-  ctx.font = font;
-  const words = text.split(" ");
-  const lines = [];
-  let currentLine = "";
-
-  for (const word of words) {
-    const candidate = currentLine ? `${currentLine} ${word}` : word;
-    if (ctx.measureText(candidate).width <= maxWidth || !currentLine) {
-      currentLine = candidate;
-    } else {
-      lines.push(currentLine);
-      currentLine = word;
-    }
-  }
-
-  if (currentLine) {
-    lines.push(currentLine);
-  }
-  ctx.restore();
-  return lines;
-}
-
-function drawMenu() {
-  const titlePulse = 0.5 + Math.sin(game.tick * 0.045) * 0.14;
+  ctx.font = `600 12px ${FONT}`;
+  const textW = Math.ceil(ctx.measureText(text).width);
+  const bannerWidth = Math.min(WIDTH - 120, Math.max(320, textW + 38));
+  const bannerX = Math.round((WIDTH - bannerWidth) / 2);
+  const bannerY = HEIGHT - 50;
+  ctx.fillStyle = "rgba(4, 14, 36, 0.9)";
+  ctx.fillRect(bannerX, bannerY, bannerWidth, 34);
+  ctx.strokeStyle = "rgba(164, 206, 255, 0.45)";
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(bannerX, bannerY, bannerWidth, 34);
+  ctx.fillStyle = "#f5d076";
+  ctx.fillRect(bannerX, bannerY, 3, 34);
+  ctx.fillStyle = "#f8fafc";
   ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(16, 11, 28, 0.9)";
-  ctx.fillRect(108, 48, 744, 444);
-  ctx.strokeStyle = "rgba(255, 209, 102, 0.3)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(108, 48, 744, 444);
-
-  drawFairyLights(112, 50, 736);
-
-  ctx.fillStyle = "#ffd166";
-  ctx.shadowColor = `rgba(255, 209, 102, ${0.3 + titlePulse * 0.2})`;
-  ctx.shadowBlur = 14;
-  ctx.fillRect(340, 84, 280, 28);
-  ctx.shadowBlur = 0;
-  ctx.fillStyle = "#160e26";
-  ctx.font = "bold 13px Arial";
-  ctx.fillText("EDIÇÃO ESPECIAL DE NATAL <3", WIDTH / 2, 103);
-
-  ctx.fillStyle = "#ff8fab";
-  ctx.shadowColor = `rgba(255, 92, 138, ${0.28 + titlePulse * 0.2})`;
-  ctx.shadowBlur = 18;
-  ctx.font = "bold 44px Arial";
-  ctx.fillText("Emo Rescue 🎄", WIDTH / 2, 158);
-  ctx.shadowBlur = 0;
-
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
-  ctx.beginPath();
-  ctx.moveTo(226, 178);
-  ctx.lineTo(734, 178);
-  ctx.stroke();
-
-  ctx.fillStyle = "#f7ecff";
-  ctx.font = "19px Arial";
-  ctx.fillText("Guie a garota ruiva por 4 fases natalinas para salvar o garoto emo.", WIDTH / 2, 214);
-  ctx.font = "16px Arial";
-  ctx.fillStyle = "#d5c6e8";
-  ctx.fillText("Colete os 12 corações ❤️ e chegue à Fase Bônus para abrir sua surpresa!", WIDTH / 2, 242);
-
-  // Halo atrás dos personagens + Árvore de Natal no meio!
-  ctx.fillStyle = "rgba(255, 77, 109, 0.16)";
-  ctx.beginPath();
-  ctx.arc(310, 326, 66, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = "rgba(135, 240, 255, 0.14)";
-  ctx.beginPath();
-  ctx.arc(650, 326, 68, 0, Math.PI * 2);
-  ctx.fill();
-
-  drawChristmasTree(WIDTH / 2, 384, 0.72, true);
-  drawPlayer({ x: 296, y: 318, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.25);
-  drawBoy(622, 290, true, 1.2);
-
-  ctx.fillStyle = "#87f0ff";
-  ctx.font = "bold 18px Arial";
-  ctx.fillText("Pressione Enter, clique ou toque aqui para começar ✨", WIDTH / 2, 434);
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#bcaed0";
-  ctx.fillText("Feito com carinho por Felipe para Duda ❤️", WIDTH / 2, 466);
-  ctx.textAlign = "left";
+  ctx.fillText(text, WIDTH / 2, bannerY + 21);
+  ctx.restore();
 }
 
 function drawTransitionOverlay() {
@@ -2924,155 +3181,177 @@ function drawTransitionOverlay() {
     : 1 - (game.transitionTimer - TRANSITION_HALF_DURATION) / TRANSITION_HALF_DURATION;
   const opacity = Math.max(0, Math.min(1, fade));
 
-  ctx.fillStyle = `rgba(8, 6, 16, ${0.22 + opacity * 0.72})`;
+  ctx.fillStyle = `rgba(2, 6, 17, ${0.28 + opacity * 0.7})`;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = "#fdf4ff";
+
+  ctx.save();
   ctx.textAlign = "center";
-  ctx.font = "bold 34px Arial";
-  ctx.fillText(game.transitionText, WIDTH / 2, HEIGHT / 2 - 12);
-  ctx.font = "18px Arial";
-  ctx.fillStyle = "#ffd166";
-  ctx.fillText("A neve brilhante ilumina o próximo caminho... ❄️✨", WIDTH / 2, HEIGHT / 2 + 28);
-  ctx.textAlign = "left";
+  ctx.fillStyle = "#f5d076";
+  ctx.font = `700 12px ${FONT}`;
+  ctx.fillText(game.transitionBiome, WIDTH / 2, HEIGHT / 2 - 28);
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 30px ${FONT}`;
+  ctx.fillText(game.transitionText, WIDTH / 2, HEIGHT / 2 + 6);
+
+  ctx.fillStyle = "rgba(147, 197, 253, 0.45)";
+  ctx.fillRect(WIDTH / 2 - 120, HEIGHT / 2 + 22, 240, 1);
+  ctx.restore();
 }
 
 function drawCutsceneOverlay() {
   const barHeight = 56;
-  ctx.fillStyle = "rgba(6, 4, 12, 0.9)";
+  ctx.fillStyle = "rgba(2, 6, 17, 0.92)";
   ctx.fillRect(0, 0, WIDTH, barHeight);
   ctx.fillRect(0, HEIGHT - barHeight, WIDTH, barHeight);
 
-  ctx.fillStyle = "#fdf4ff";
+  ctx.save();
+  ctx.fillStyle = "#f8fafc";
   ctx.textAlign = "center";
-  ctx.font = "18px Arial";
+  ctx.font = `600 16px ${FONT}`;
 
   if (game.cutsceneTimer < 72) {
-    ctx.fillText("A Estrela de Natal acendeu a árvore e libertou o garoto emo... ⭐🎄", WIDTH / 2, HEIGHT - 20);
+    ctx.fillText("A Estrela de Natal acendeu a árvore e abriu o globo de neve...", WIDTH / 2, HEIGHT - 22);
   } else if (game.cutsceneTimer < 142) {
-    ctx.fillText("Sob a neve brilhante e os pisca-piscas, os dois finalmente se abraçam! ❤️", WIDTH / 2, HEIGHT - 20);
+    ctx.fillText("Sob a aurora e a neve de inverno, os dois finalmente se reencontram.", WIDTH / 2, HEIGHT - 22);
   } else {
-    ctx.fillText("Feliz Natal, Duda! Tem uma cartinha especial te esperando... 💌", WIDTH / 2, HEIGHT - 20);
+    ctx.fillText("Feliz Natal, Duda. Uma cartinha especial está pronta para você.", WIDTH / 2, HEIGHT - 22);
   }
-
-  ctx.textAlign = "left";
-}
-
-function drawPauseOverlay() {
-  ctx.fillStyle = "rgba(8, 6, 16, 0.8)";
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#f9eefe";
-  ctx.font = "bold 42px Arial";
-  ctx.fillText("Pausado ❄️", WIDTH / 2, 224);
-  ctx.font = "19px Arial";
-  ctx.fillStyle = "#d5c6e8";
-  ctx.fillText("Pressione P, Esc ou use o botão lateral para retomar.", WIDTH / 2, 268);
-  ctx.fillText("Checkpoints e corações coletados continuam salvos.", WIDTH / 2, 300);
-  ctx.textAlign = "left";
+  ctx.restore();
 }
 
 function drawVictory() {
-  ctx.fillStyle = "rgba(16, 11, 28, 0.92)";
-  ctx.fillRect(96, 38, 768, 456);
-  ctx.strokeStyle = "rgba(255, 209, 102, 0.38)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(96, 38, 768, 456);
+  drawStainedGlassRosette(WIDTH / 2, 244, 190, 0.34);
 
-  drawFairyLights(100, 40, 760);
+  ctx.save();
+  ctx.fillStyle = "rgba(4, 12, 32, 0.82)";
+  ctx.fillRect(110, 34, 740, 424);
+  ctx.strokeStyle = "rgba(164, 206, 255, 0.48)";
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(110, 34, 740, 424);
+  ctx.fillStyle = "#f5d076";
+  ctx.fillRect(110, 34, 740, 3);
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#ffd166";
-  ctx.font = "bold 16px Arial";
-  ctx.fillText("✨ RESGATE DE NATAL CONCLUÍDO ✨", WIDTH / 2, 86);
+  ctx.fillStyle = "#f5d076";
+  ctx.font = `700 12px ${FONT}`;
+  ctx.fillText("RESGATE DE NATAL CONCLUÍDO", WIDTH / 2, 72);
 
-  ctx.fillStyle = "#ff8fab";
-  ctx.font = "bold 40px Arial";
-  ctx.fillText("Feliz Natal, Duda! 🎄❤️", WIDTH / 2, 134);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = `800 38px ${FONT}`;
+  ctx.fillText("FELIZ NATAL, DUDA", WIDTH / 2, 118);
 
-  ctx.fillStyle = "#f7ecff";
-  ctx.font = "18px Arial";
-  ctx.fillText("Você venceu as 4 fases, acendeu a Árvore de Natal e salvou o garoto emo!", WIDTH / 2, 170);
+  ctx.fillStyle = "rgba(224, 242, 254, 0.85)";
+  ctx.font = `500 15px ${FONT}`;
+  ctx.fillText("Você venceu as 10 fases, acendeu a Árvore de Natal e libertou o garoto emo.", WIDTH / 2, 148);
 
-  // Cena romântica deles juntinhos ao lado da árvore
-  drawChristmasTree(WIDTH / 2, 342, 0.84, true);
-  drawPlayer({ x: WIDTH / 2 - 96, y: 286, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.2);
-  drawBoy(WIDTH / 2 + 54, 260, true, 1.15);
-  const pulseHeart = 1 + Math.sin(game.tick * 0.1) * 0.14;
-  drawHeartShape(WIDTH / 2 - 82, 242 + Math.sin(game.tick * 0.08) * 3, 9 * pulseHeart, "#ff3b6b");
-  drawHeartShape(WIDTH / 2 + 78, 236 + Math.cos(game.tick * 0.08) * 3, 9 * pulseHeart, "#ff8fab");
+  drawChristmasTree(WIDTH / 2, 336, 0.88, true);
+  drawPlayer({ x: WIDTH / 2 - 98, y: 280, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.24);
+  drawBoy(WIDTH / 2 + 54, 254, true, 1.18);
+  const pulseHeart = 1 + Math.sin(game.tick * 0.1) * 0.12;
+  drawHeartShape(WIDTH / 2 - 84, 236 + Math.sin(game.tick * 0.08) * 3, 9 * pulseHeart, "#f43f5e");
+  drawHeartShape(WIDTH / 2 + 78, 230 + Math.cos(game.tick * 0.08) * 3, 9 * pulseHeart, "#fb7185");
 
-  ctx.font = "bold 17px Arial";
-  ctx.fillStyle = "#ffd166";
-  ctx.fillText(getRunTitle(), WIDTH / 2, 372);
+  ctx.fillStyle = "#f5d076";
+  ctx.font = `700 15px ${FONT}`;
+  ctx.fillText(getRunTitle().toUpperCase(), WIDTH / 2, 376);
 
-  ctx.font = "16px Arial";
-  ctx.fillStyle = "#e8dcf4";
+  ctx.fillStyle = "#e0f2fe";
+  ctx.font = `600 14px ${FONT}`;
   ctx.fillText(
-    `❤️ Corações: ${game.collectedHearts.size}/${TOTAL_HEARTS}   •   ⏱️ Tempo: ${formatDuration(game.runElapsedSec)}   •   Quedas: ${game.deaths}`,
+    `CORAÇÕES: ${game.collectedHearts.size}/${TOTAL_HEARTS}   •   TEMPO: ${formatDuration(game.runElapsedSec)}   •   QUEDAS: ${game.deaths}`,
     WIDTH / 2,
-    402
+    406
   );
 
-  ctx.font = "14px Arial";
-  ctx.fillStyle = "#bcaed0";
-  ctx.fillText("Clique no botão abaixo para abrir sua cartinha de Natal 💌", WIDTH / 2, 434);
-  ctx.textAlign = "left";
+  ctx.fillStyle = "rgba(147, 197, 253, 0.78)";
+  ctx.font = `500 12px ${FONT}`;
+  ctx.fillText("Abra a cartinha abaixo para ler sua mensagem de Natal", WIDTH / 2, 434);
+  ctx.restore();
 }
 
 function drawChromaticGlow(x, y, radius, color, strength) {
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-
-  const cyanGlow = ctx.createRadialGradient(x - 4, y, 4, x - 4, y, radius);
-  cyanGlow.addColorStop(0, "rgba(135, 240, 255, 0.2)");
-  cyanGlow.addColorStop(0.55, "rgba(135, 240, 255, 0.09)");
-  cyanGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-  ctx.fillStyle = cyanGlow;
-  ctx.fillRect(x - radius - 10, y - radius - 10, radius * 2 + 20, radius * 2 + 20);
-
-  const coreGlow = ctx.createRadialGradient(x, y, 2, x, y, radius * 0.72);
+  const coreGlow = ctx.createRadialGradient(x, y, 2, x, y, radius * 0.82);
   coreGlow.addColorStop(0, hexToRgba(color, strength));
-  coreGlow.addColorStop(0.5, hexToRgba(color, strength * 0.42));
+  coreGlow.addColorStop(0.55, hexToRgba(color, strength * 0.35));
   coreGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = coreGlow;
-  ctx.fillRect(x - radius - 10, y - radius - 10, radius * 2 + 20, radius * 2 + 20);
-
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
   ctx.restore();
 }
 
-function drawPortalHeatHaze(goal, strength) {
-  const left = goal.x - 12;
-  const top = goal.y - 16;
-  const width = goal.width + 24;
-  const height = goal.height + 32;
+function drawPostProcessing(level) {
+  const biome = getBiome(level);
+  ctx.save();
+  const vignette = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, WIDTH * 0.24, WIDTH / 2, HEIGHT / 2, WIDTH * 0.76);
+  vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+  vignette.addColorStop(1, "rgba(2, 6, 17, 0.34)");
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+  ctx.globalCompositeOperation = "screen";
+  const topGlow = ctx.createRadialGradient(WIDTH * 0.75, 96, 20, WIDTH * 0.75, 96, 290);
+  topGlow.addColorStop(0, hexToRgba(biome.glow, 0.14));
+  topGlow.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = topGlow;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  ctx.restore();
+}
+
+function getSceneZoom() {
+  if (game.state === "transition") {
+    const progress = game.transitionTimer / (TRANSITION_HALF_DURATION * 2);
+    return 1 + Math.sin(progress * Math.PI) * 0.08;
+  }
+  if (game.state === "cutscene") {
+    return 1.03 + Math.min(0.05, (game.cutsceneTimer / CUTSCENE_DURATION) * 0.05);
+  }
+  return 1;
+}
+
+function draw() {
+  const level = getLevel();
+  const shakeX = game.screenShake > 0.1 ? (Math.random() - 0.5) * game.screenShake : 0;
+  const shakeY = game.screenShake > 0.1 ? (Math.random() - 0.5) * game.screenShake : 0;
+  const zoom = getSceneZoom();
 
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(left, top, width, height);
-  ctx.clip();
-  ctx.globalCompositeOperation = "screen";
+  ctx.translate(shakeX, shakeY);
+  ctx.translate(WIDTH / 2, HEIGHT / 2);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-WIDTH / 2, -HEIGHT / 2);
+  drawBackground(level);
 
-  for (let index = 0; index < 7; index += 1) {
-    const lineY = top + index * (height / 6);
-    const wave = Math.sin(game.tick * 0.08 + index * 0.9) * 5;
-    const alpha = strength * (0.34 - index * 0.03);
-    ctx.fillStyle = `rgba(135, 240, 255, ${Math.max(alpha, 0.03)})`;
-    ctx.fillRect(left + 8 + wave, lineY, width - 16, 3);
-    ctx.fillStyle = `rgba(255, 209, 102, ${Math.max(alpha * 0.6, 0.02)})`;
-    ctx.fillRect(left + 10 - wave * 0.6, lineY + 1, width - 20, 2);
+  if (game.state === "menu") {
+    drawMenuScene();
+  } else if (game.state === "playing") {
+    drawLevel(level);
+    drawHud(level);
+  } else if (game.state === "transition") {
+    drawLevel(level);
+    drawTransitionOverlay();
+  } else if (game.state === "cutscene") {
+    drawLevel(level);
+    drawCutsceneOverlay();
+  } else if (game.state === "paused") {
+    drawLevel(level);
+    drawHud(level);
+  } else if (game.state === "victory") {
+    drawVictory();
   }
 
   ctx.restore();
+  drawPostProcessing(level);
 }
 
 // ============================================================================
-// LOOP & INPUT
+// LOOP & INPUT (TECLADO + MENU KH + TOUCH RESPONSIVO)
 // ============================================================================
 function gameLoop() {
   const now = performance.now();
-  if (lastFrameTime === null) {
-    lastFrameTime = now;
-  }
+  if (lastFrameTime === null) lastFrameTime = now;
 
   const elapsed = Math.min(now - lastFrameTime, MAX_FRAME_MS);
   lastFrameTime = now;
@@ -3085,10 +3364,7 @@ function gameLoop() {
     frameAccumulator -= FRAME_UNIT;
     steps += 1;
   }
-
-  if (steps === MAX_UPDATE_STEPS) {
-    frameAccumulator = 0;
-  }
+  if (steps === MAX_UPDATE_STEPS) frameAccumulator = 0;
 
   draw();
   requestAnimationFrame(gameLoop);
@@ -3103,14 +3379,40 @@ function triggerJumpInput(pressed) {
 }
 
 function handleKeyChange(event, pressed) {
-  if (pressed) {
-    ensureAudioReady();
-  }
-
+  if (pressed) ensureAudioReady();
   const key = event.key.toLowerCase();
 
-  if (game.letterOpen && pressed && key === "escape") {
-    closeChristmasLetter();
+  if (game.letterOpen) {
+    if (pressed && (key === "escape" || key === "enter")) closeChristmasLetter();
+    return;
+  }
+
+  // Navegação estilo Kingdom Hearts no Menu Principal
+  if (game.state === "menu") {
+    if (!pressed) return;
+    if (game.activeSubpanel) {
+      if (key === "escape" || key === "backspace") {
+        closeSubpanels();
+        playSound("menu-cancel");
+      }
+      return;
+    }
+    if (key === "arrowup" || key === "w") {
+      setMenuCursor(game.menuCursorIndex - 1);
+      playSound("menu-move");
+      return;
+    }
+    if (key === "arrowdown" || key === "s") {
+      setMenuCursor(game.menuCursorIndex + 1);
+      playSound("menu-move");
+      return;
+    }
+    if (key === "enter" || key === " ") {
+      const items = getMenuItems();
+      const active = items[game.menuCursorIndex];
+      if (active) executeMenuAction(active.dataset.action);
+      return;
+    }
     return;
   }
 
@@ -3119,48 +3421,30 @@ function handleKeyChange(event, pressed) {
     return;
   }
 
-  if (key === "arrowleft" || key === "a") {
-    keys.left = pressed;
+  if (key === "r" && pressed && game.state === "playing") {
+    restartLevel();
+    return;
   }
 
-  if (key === "arrowright" || key === "d") {
-    keys.right = pressed;
-  }
-
-  if (key === "arrowup" || key === "w" || key === " ") {
-    triggerJumpInput(pressed);
-  }
+  if (key === "arrowleft" || key === "a") keys.left = pressed;
+  if (key === "arrowright" || key === "d") keys.right = pressed;
+  if (key === "arrowup" || key === "w" || key === " ") triggerJumpInput(pressed);
 
   if (pressed && key === "enter") {
-    if (game.letterOpen) {
-      closeChristmasLetter();
-    } else if (game.state === "menu") {
-      startGame();
-    } else if (game.state === "victory") {
-      openChristmasLetter();
-    } else if (game.state === "paused") {
-      togglePause();
-    }
+    if (game.state === "victory") openChristmasLetter();
+    else if (game.state === "paused") togglePause();
   }
 }
 
 function bindTouchControls() {
   const buttons = document.querySelectorAll("[data-control]");
-
   for (const button of buttons) {
     const control = button.dataset.control;
-
     const setPressed = (pressed) => {
       button.classList.toggle("is-pressed", pressed);
-      if (control === "left") {
-        keys.left = pressed;
-      }
-      if (control === "right") {
-        keys.right = pressed;
-      }
-      if (control === "jump") {
-        triggerJumpInput(pressed);
-      }
+      if (control === "left") keys.left = pressed;
+      if (control === "right") keys.right = pressed;
+      if (control === "jump") triggerJumpInput(pressed);
     };
 
     button.addEventListener("pointerdown", (event) => {
@@ -3175,83 +3459,57 @@ function bindTouchControls() {
       }
       setPressed(true);
     });
-
     button.addEventListener("pointerup", () => setPressed(false));
     button.addEventListener("pointercancel", () => setPressed(false));
     button.addEventListener("lostpointercapture", () => setPressed(false));
   }
 }
 
-if (muteToggleButton) {
-  muteToggleButton.addEventListener("click", () => {
+function bindMenuEvents() {
+  const items = getMenuItems();
+  items.forEach((btn, idx) => {
+    btn.addEventListener("mouseenter", () => {
+      if (game.menuCursorIndex !== idx) {
+        setMenuCursor(idx);
+        playSound("menu-move");
+      }
+    });
+    btn.addEventListener("click", () => {
+      setMenuCursor(idx);
+      executeMenuAction(btn.dataset.action);
+    });
+  });
+
+  document.querySelectorAll("[data-close-subpanel]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeSubpanels();
+      playSound("menu-cancel");
+    });
+  });
+
+  topMenuBtn?.addEventListener("click", returnToMainMenu);
+  topRestartBtn?.addEventListener("click", restartLevel);
+  topPauseBtn?.addEventListener("click", togglePause);
+  topMuteBtn?.addEventListener("click", () => {
     ensureAudioReady();
     game.muted = !game.muted;
     applyMuteState();
   });
-}
+  topFsBtn?.addEventListener("click", toggleFullscreen);
+  mobileFsBtn?.addEventListener("click", toggleFullscreen);
 
-if (startButton) {
-  startButton.addEventListener("click", () => {
-    ensureAudioReady();
-    if (game.state === "menu" || game.state === "victory") {
-      startGame();
-    } else {
-      restartLevel();
-    }
-  });
-}
+  pauseResumeBtn?.addEventListener("click", togglePause);
+  pauseRestartBtn?.addEventListener("click", restartLevel);
+  pauseFsBtn?.addEventListener("click", toggleFullscreen);
+  pauseMainMenuBtn?.addEventListener("click", returnToMainMenu);
 
-if (letterButton) {
-  letterButton.addEventListener("click", openChristmasLetter);
-}
-
-if (canvasLetterCta) {
-  canvasLetterCta.addEventListener("click", openChristmasLetter);
-}
-
-if (letterCloseX) {
-  letterCloseX.addEventListener("click", closeChristmasLetter);
-}
-
-if (letterCloseBtn) {
-  letterCloseBtn.addEventListener("click", closeChristmasLetter);
-}
-
-if (letterReplayBtn) {
-  letterReplayBtn.addEventListener("click", startGame);
-}
-
-if (letterModal) {
-  letterModal.addEventListener("click", (event) => {
-    if (event.target && event.target.hasAttribute("data-close-letter")) {
-      closeChristmasLetter();
-    }
-  });
-}
-
-if (phaseSelect) {
-  phaseSelect.addEventListener("change", () => {
-    game.selectedMenuLevel = Number(phaseSelect.value);
-    updateUiState();
-  });
-}
-
-if (fullscreenButton) {
-  fullscreenButton.addEventListener("click", async () => {
-    const container = document.getElementById("game-stage") || canvas.parentElement;
-    if (!container || !document.fullscreenEnabled) {
-      return;
-    }
-
-    try {
-      if (document.fullscreenElement) {
-        await document.exitFullscreen();
-      } else {
-        await container.requestFullscreen();
-      }
-    } finally {
-      updateUiState();
-    }
+  canvasLetterCta?.addEventListener("click", openChristmasLetter);
+  victoryMenuBtn?.addEventListener("click", returnToMainMenu);
+  letterCloseX?.addEventListener("click", closeChristmasLetter);
+  letterCloseBtn?.addEventListener("click", closeChristmasLetter);
+  letterReplayBtn?.addEventListener("click", () => startGame(0));
+  letterModal?.addEventListener("click", (ev) => {
+    if (ev.target && ev.target.hasAttribute("data-close-letter")) closeChristmasLetter();
   });
 }
 
@@ -3261,20 +3519,11 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) {
-    ensureAudioReady();
-  }
+  if (!document.hidden) ensureAudioReady();
 });
 
-if (pauseButton) {
-  pauseButton.addEventListener("click", () => {
-    ensureAudioReady();
-    togglePause();
-  });
-}
-
 window.addEventListener("keydown", (event) => {
-  if (["ArrowLeft", "ArrowRight", "ArrowUp", " ", "Escape"].includes(event.key)) {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", " ", "Escape"].includes(event.key)) {
     event.preventDefault();
   }
   handleKeyChange(event, true);
@@ -3284,25 +3533,21 @@ window.addEventListener("keyup", (event) => {
   handleKeyChange(event, false);
 });
 
-canvas.addEventListener("pointerdown", () => {
-  ensureAudioReady();
-  if (game.state === "menu") {
-    startGame();
-  } else if (game.state === "victory" && !game.letterOpen) {
-    openChristmasLetter();
-  }
-});
-
-// Exposição leve para testes/verificação visual
+// Exposição para verificação automatizada
 window.__EMO_RESCUE__ = {
   game,
   levels,
+  BIOMES,
   startGame,
+  openSubpanel,
+  closeSubpanels,
   openChristmasLetter,
   closeChristmasLetter,
 };
 
-updateUiState();
+bindMenuEvents();
 bindTouchControls();
+setMenuCursor(0);
+updateUiState();
 draw();
 gameLoop();
