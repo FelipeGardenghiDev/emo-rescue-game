@@ -8,7 +8,7 @@ const CHRISTMAS_LETTER = {
     "Como sempre, meu amô fez o possível e o impossível pra me salvar. Você sempre me dá muita força, um apoio descomunal e faz dos meus dias os melhores que alguém poderia viver.",
     "Já não enxergo mais minha vida sem você, e sou muito muito muito muito feliz por termos cruzado nossos caminhos nessa vida.",
     "Esse joguinho nasceu como um presente especial pra você faz um tempinho, e como eu tô pobrinho xoxo capenga, eu quis atualizar ele com uma fasezinha bônus de Natal pra te lembrar o quanto eu amo ter você ao meu lado, em cada fase da minha vida.",
-    "Obrigado por ser minha melhor companhia, meu abrigo e o meu melhor presente. Feliz 2º Natal que passamos juntos!!!! (EBA!!!)",
+    "Obrigado por ser minha melhor companhia, meu abrigo e o meu melhor presente. Feliz 3º Natal que passamos juntos!!!! (EBA!!!)",
     "Te amo muito, minha gatinha! ❤️",
   ],
   signature: "Com todo amor, Felipe",
