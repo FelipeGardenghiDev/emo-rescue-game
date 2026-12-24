@@ -1,14 +1,17 @@
 :root {
   color-scheme: dark;
-  --bg-1: #120b1f;
-  --bg-2: #26143f;
-  --panel: rgba(15, 10, 25, 0.86);
-  --line: rgba(255, 255, 255, 0.12);
-  --text: #f9eefe;
+  --bg-1: #0f091d;
+  --bg-2: #24123c;
+  --panel: rgba(16, 10, 28, 0.88);
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #faf0ff;
   --accent: #ff5c8a;
   --accent-2: #ff9b54;
   --accent-3: #87f0ff;
-  --shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  --xmas-gold: #ffd166;
+  --xmas-green: #4ade80;
+  --xmas-red: #ff4d6d;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.34);
 }
 
 * {
@@ -21,7 +24,9 @@ body {
   font-family: Arial, Helvetica, sans-serif;
   color: var(--text);
   background:
-    radial-gradient(circle at top, rgba(255, 92, 138, 0.16), transparent 32%),
+    radial-gradient(circle at 18% 8%, rgba(255, 77, 109, 0.18), transparent 34%),
+    radial-gradient(circle at 82% 10%, rgba(74, 222, 128, 0.12), transparent 32%),
+    radial-gradient(circle at 50% 0%, rgba(255, 209, 102, 0.12), transparent 40%),
     linear-gradient(180deg, var(--bg-2), var(--bg-1));
 }
 
@@ -33,9 +38,9 @@ body {
 }
 
 .game-shell {
-  width: min(1180px, 100%);
+  width: min(1200px, 100%);
   display: grid;
-  grid-template-columns: minmax(260px, 320px) 1fr;
+  grid-template-columns: minmax(268px, 326px) 1fr;
   gap: 24px;
   align-items: stretch;
 }
@@ -47,17 +52,18 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 24px;
   box-shadow:
-    0 20px 50px rgba(0, 0, 0, 0.32),
+    0 20px 50px rgba(0, 0, 0, 0.34),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(8px);
   overflow: hidden;
 }
 
 .game-copy {
-  padding: 28px;
+  padding: 26px;
   background:
-    radial-gradient(circle at top right, rgba(255, 92, 138, 0.14), transparent 34%),
-    linear-gradient(180deg, rgba(21, 14, 36, 0.96), rgba(14, 10, 24, 0.94));
+    radial-gradient(circle at top right, rgba(255, 77, 109, 0.16), transparent 36%),
+    radial-gradient(circle at bottom left, rgba(74, 222, 128, 0.08), transparent 34%),
+    linear-gradient(180deg, rgba(22, 14, 38, 0.96), rgba(14, 9, 25, 0.95));
 }
 
 .game-copy::before,
@@ -66,7 +72,7 @@ body {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 35%, transparent 65%, rgba(135, 240, 255, 0.04));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.06), transparent 35%, transparent 65%, rgba(135, 240, 255, 0.05));
 }
 
 .game-copy::after {
@@ -74,105 +80,154 @@ body {
   position: absolute;
   top: -60px;
   right: -30px;
-  width: 160px;
-  height: 160px;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 92, 138, 0.18), transparent 70%);
+  background: radial-gradient(circle, rgba(255, 209, 102, 0.16), transparent 70%);
   pointer-events: none;
 }
 
 .eyebrow {
   margin: 0 0 8px;
-  color: var(--accent-3);
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
+  color: var(--xmas-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 h1 {
-  margin: 0 0 16px;
-  font-size: clamp(2rem, 4vw, 3rem);
-  line-height: 1;
+  margin: 0 0 14px;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  line-height: 1.05;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.title-badge {
+  font-size: 0.72em;
+  filter: drop-shadow(0 0 8px rgba(74, 222, 128, 0.45));
 }
 
 p,
 li {
   color: rgba(249, 238, 254, 0.9);
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 ul {
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   padding-left: 18px;
+  font-size: 0.94rem;
 }
 
 .game-actions {
   display: grid;
   gap: 10px;
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .ui-label {
   color: rgba(249, 238, 254, 0.84);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-weight: 700;
 }
 
 .ui-button {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
-    linear-gradient(180deg, rgba(135, 240, 255, 0.2), rgba(255, 92, 138, 0.18));
+    linear-gradient(180deg, rgba(135, 240, 255, 0.18), rgba(255, 92, 138, 0.16));
   color: var(--text);
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 18px;
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.1),
     0 10px 18px rgba(0, 0, 0, 0.18);
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease, opacity 150ms ease;
+}
+
+.ui-button-primary {
+  border-color: rgba(255, 209, 102, 0.42);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent),
+    linear-gradient(135deg, rgba(255, 77, 109, 0.65), rgba(255, 155, 84, 0.58));
+}
+
+.ui-button-letter {
+  border-color: rgba(255, 209, 102, 0.65);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), transparent),
+    linear-gradient(135deg, rgba(255, 77, 109, 0.8), rgba(255, 209, 102, 0.45));
+  animation: letterPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes letterPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 209, 102, 0.35), 0 10px 22px rgba(255, 77, 109, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(255, 209, 102, 0), 0 12px 26px rgba(255, 77, 109, 0.4);
+  }
+}
+
+.ui-button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
 }
 
 .ui-select {
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 16px;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent),
     rgba(24, 18, 38, 0.95);
   color: var(--text);
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 14px;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   font-weight: 700;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 10px 18px rgba(0, 0, 0, 0.16);
 }
 
-.ui-button:hover,
+.ui-button:not(:disabled):hover,
 .ui-button:focus-visible,
 .ui-select:focus-visible {
-  border-color: rgba(135, 240, 255, 0.42);
+  border-color: rgba(135, 240, 255, 0.5);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 14px 24px rgba(0, 0, 0, 0.22),
-    0 0 0 3px rgba(135, 240, 255, 0.12);
+    0 0 0 3px rgba(135, 240, 255, 0.14);
   outline: none;
 }
 
-.ui-button:active {
+.ui-button:not(:disabled):active {
   transform: translateY(1px) scale(0.99);
 }
 
 .canvas-wrap {
   padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   background:
     radial-gradient(circle at top left, rgba(135, 240, 255, 0.12), transparent 28%),
     linear-gradient(180deg, rgba(18, 13, 31, 0.98), rgba(12, 9, 21, 0.96));
+}
+
+.canvas-stage-inner {
+  position: relative;
+  width: 100%;
 }
 
 canvas {
@@ -181,14 +236,86 @@ canvas {
   display: block;
   border-radius: 18px;
   background: linear-gradient(180deg, #2c1b44 0%, #1f1732 55%, #140f22 100%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.canvas-letter-cta {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  border: 1px solid rgba(255, 209, 102, 0.85);
+  border-radius: 999px;
+  padding: 12px 24px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+  cursor: pointer;
+  background: linear-gradient(135deg, #ff4d6d, #ff8c54);
+  box-shadow:
+    0 12px 28px rgba(255, 77, 109, 0.45),
+    0 0 0 4px rgba(255, 209, 102, 0.18);
+  animation: letterPulse 2s ease-in-out infinite;
+  z-index: 4;
+  white-space: nowrap;
+}
+
+.canvas-letter-cta:hover {
+  transform: translateX(-50%) scale(1.03);
 }
 
 .touch-controls {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
   margin-top: 14px;
+}
+
+.touch-dpad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1 1 56%;
+  max-width: 280px;
+}
+
+.touch-button {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
+    linear-gradient(180deg, rgba(255, 92, 138, 0.22), rgba(135, 240, 255, 0.14));
+  color: var(--text);
+  min-height: 58px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 18px rgba(0, 0, 0, 0.18);
+  transition: transform 90ms ease, background 90ms ease, border-color 90ms ease;
+}
+
+.touch-button-jump {
+  flex: 0 1 40%;
+  max-width: 210px;
+  border-color: rgba(255, 209, 102, 0.42);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12), transparent),
+    linear-gradient(135deg, rgba(255, 77, 109, 0.42), rgba(255, 155, 84, 0.34));
+}
+
+.touch-button:active,
+.touch-button.is-pressed {
+  transform: translateY(2px) scale(0.97);
+  border-color: rgba(135, 240, 255, 0.65);
+  background:
+    linear-gradient(180deg, rgba(135, 240, 255, 0.32), rgba(255, 92, 138, 0.34));
 }
 
 .mobile-orientation-hint {
@@ -196,12 +323,12 @@ canvas {
   align-items: center;
   gap: 10px;
   margin-top: 12px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: linear-gradient(180deg, rgba(135, 240, 255, 0.08), rgba(255, 92, 138, 0.06));
   color: rgba(249, 238, 254, 0.92);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
 }
 
 .phone-rotate-icon {
@@ -234,25 +361,176 @@ canvas {
   background: rgba(255, 255, 255, 0.12);
 }
 
-.touch-button {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 16px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent),
-    linear-gradient(180deg, rgba(255, 92, 138, 0.22), rgba(135, 240, 255, 0.14));
-  color: var(--text);
-  min-height: 56px;
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  touch-action: manipulation;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 10px 18px rgba(0, 0, 0, 0.18);
+/* Fullscreen polish */
+.canvas-wrap:fullscreen {
+  padding: 12px;
+  border-radius: 0;
+  border: 0;
+  justify-content: center;
+  align-items: center;
+  background: #0d0818;
 }
 
-.touch-button:active {
-  transform: translateY(1px) scale(0.99);
+.canvas-wrap:fullscreen .canvas-stage-inner {
+  width: min(100%, calc((100vh - 96px) * 16 / 9));
+}
+
+.canvas-wrap:fullscreen .touch-controls {
+  width: min(760px, 100%);
+  margin-top: 10px;
+}
+
+/* Christmas Letter Modal */
+.letter-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.letter-modal[hidden] {
+  display: none;
+}
+
+.letter-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(7, 4, 15, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.letter-card {
+  position: relative;
+  width: min(560px, 100%);
+  max-height: 92vh;
+  overflow-y: auto;
+  padding: 22px 26px 20px;
+  border-radius: 26px;
+  border: 1px solid rgba(255, 209, 102, 0.42);
+  background:
+    radial-gradient(circle at top center, rgba(255, 77, 109, 0.2), transparent 46%),
+    radial-gradient(circle at bottom right, rgba(74, 222, 128, 0.12), transparent 40%),
+    linear-gradient(180deg, #211338 0%, #150c26 100%);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: letterReveal 260ms ease-out;
+  z-index: 1;
+}
+
+@keyframes letterReveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.letter-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.letter-close:hover {
+  background: rgba(255, 77, 109, 0.28);
+}
+
+.letter-seal {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+  background: linear-gradient(135deg, #ff4d6d, #ff8c54);
+  box-shadow: 0 8px 22px rgba(255, 77, 109, 0.45);
+}
+
+.letter-tag {
+  margin: 0 0 4px;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--xmas-gold);
+}
+
+.letter-card h2 {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: clamp(1.45rem, 3.6vw, 1.9rem);
+  color: #fff6fb;
+}
+
+.letter-body {
+  display: grid;
+  gap: 10px;
+  padding: 15px 18px;
+  border-radius: 18px;
+  background: rgba(11, 7, 20, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.letter-body p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.56;
+  color: rgba(252, 242, 255, 0.94);
+}
+
+.letter-stats {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.letter-stat-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f9eefe;
+}
+
+.letter-stat-pill.gold {
+  border-color: rgba(255, 209, 102, 0.45);
+  color: var(--xmas-gold);
+}
+
+.letter-signature {
+  margin: 12px 0 0;
+  text-align: right;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.letter-footer-actions {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
 
 @media (max-width: 980px) {
@@ -268,11 +546,7 @@ canvas {
 
   .game-copy {
     order: 2;
-    padding: 22px;
-  }
-
-  .game-actions {
-    grid-template-columns: 1fr;
+    padding: 20px;
   }
 
   .canvas-wrap {
@@ -296,7 +570,7 @@ canvas {
   }
 
   h1 {
-    font-size: 2rem;
+    font-size: 1.9rem;
   }
 
   .game-shell {
@@ -321,10 +595,16 @@ canvas {
     border-radius: 0;
   }
 
+  .canvas-letter-cta {
+    bottom: 10px;
+    padding: 9px 16px;
+    font-size: 0.85rem;
+  }
+
   .touch-controls {
-    padding: 10px 10px 12px;
+    padding: 10px 12px 12px;
     margin-top: 0;
-    background: linear-gradient(180deg, rgba(18, 13, 31, 0.96), rgba(12, 9, 21, 0.9));
+    background: linear-gradient(180deg, rgba(18, 13, 31, 0.96), rgba(12, 9, 21, 0.92));
   }
 
   .mobile-orientation-hint {
@@ -332,18 +612,15 @@ canvas {
   }
 
   .touch-button {
-    min-height: 58px;
-    font-size: 1rem;
+    min-height: 60px;
   }
 
-  .ui-button {
-    min-height: 48px;
-    font-size: 0.92rem;
+  .letter-card {
+    padding: 26px 18px 20px;
   }
 
-  .ui-select {
-    min-height: 48px;
-    font-size: 0.92rem;
+  .letter-footer-actions {
+    grid-template-columns: 1fr;
   }
 }
 

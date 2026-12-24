@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Emo Rescue</title>
+  <title>Emo Rescue — Edição de Natal 🎄</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main class="page">
     <section class="game-shell">
       <div class="game-copy">
-        <p class="eyebrow">Mini gamezinhu &lt;3</p>
-        <h1>Emo Rescue</h1>
+        <p class="eyebrow">Edição Especial de Natal &lt;3</p>
+        <h1>Emo Rescue <span class="title-badge" aria-hidden="true">🎄</span></h1>
         <p>
-          Guie a garota ruiva por 3 fases curtinhas para salvar o garoto emo.
+          Guie a garota ruiva por <strong>4 fases natalinas</strong> cheias de neve brilhante, corações e presentes para salvar o garoto emo e abrir sua surpresa de Natal.
         </p>
         <ul>
           <li><strong>Setas</strong> ou <strong>A / D</strong> para andar</li>
@@ -24,12 +24,16 @@
         <div class="game-actions">
           <label class="ui-label" for="phase-select">Fase inicial</label>
           <select id="phase-select" class="ui-select" aria-label="Selecionar fase inicial">
-            <option value="0">Fase 1 - Telhados de Neon</option>
+            <option value="0">Fase 1 - Telhados da Noite</option>
             <option value="1">Fase 2 - Beco dos Espinhos</option>
-            <option value="2">Fase 3 - Cela de Neon</option>
+            <option value="2">Fase 3 - Cela das Estrelas</option>
+            <option value="3">Fase 4 (Bônus) - Noite de Natal</option>
           </select>
-          <button id="start-button" class="ui-button" type="button">
+          <button id="start-button" class="ui-button ui-button-primary" type="button">
             Jogar agora
+          </button>
+          <button id="letter-button" class="ui-button ui-button-letter" type="button" hidden>
+            💌 Abrir cartinha de Natal
           </button>
           <button id="pause-button" class="ui-button" type="button" disabled>
             Pausar
@@ -43,26 +47,56 @@
         </div>
       </div>
 
-      <div class="canvas-wrap">
-        <canvas id="game" width="960" height="540" aria-label="Jogo de plataforma 2D"></canvas>
+      <div class="canvas-wrap" id="game-stage">
+        <div class="canvas-stage-inner">
+          <canvas id="game" width="960" height="540" aria-label="Jogo de plataforma 2D Emo Rescue Edição de Natal"></canvas>
+          <button id="canvas-letter-cta" class="canvas-letter-cta" type="button" hidden>
+            💌 Abrir cartinha de Natal para Duda
+          </button>
+        </div>
+
         <div class="mobile-orientation-hint" aria-hidden="true">
           <span class="phone-rotate-icon"></span>
           <span>Para jogar melhor no celular, vire na horizontal ou use tela cheia.</span>
         </div>
+
         <div class="touch-controls" aria-label="Controles de toque">
-          <button class="touch-button" type="button" data-control="left" aria-label="Mover para a esquerda">
-            &#9664;
-          </button>
-          <button class="touch-button" type="button" data-control="jump" aria-label="Pular">
-            Pular
-          </button>
-          <button class="touch-button" type="button" data-control="right" aria-label="Mover para a direita">
-            &#9654;
+          <div class="touch-dpad">
+            <button class="touch-button" type="button" data-control="left" aria-label="Mover para a esquerda">
+              &#9664;
+            </button>
+            <button class="touch-button" type="button" data-control="right" aria-label="Mover para a direita">
+              &#9654;
+            </button>
+          </div>
+          <button class="touch-button touch-button-jump" type="button" data-control="jump" aria-label="Pular">
+            Pular &#8679;
           </button>
         </div>
       </div>
     </section>
   </main>
+
+  <div id="letter-modal" class="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
+    <div class="letter-backdrop" data-close-letter></div>
+    <article class="letter-card">
+      <button id="letter-close" class="letter-close" type="button" aria-label="Fechar cartinha">&times;</button>
+      <div class="letter-seal" aria-hidden="true">❤️</div>
+      <p class="letter-tag" id="letter-tag">Feliz Natal • 2026</p>
+      <h2 id="letter-title">Para Duda 🎄</h2>
+      <div id="letter-body" class="letter-body"></div>
+      <div id="letter-stats" class="letter-stats"></div>
+      <p id="letter-signature" class="letter-signature"></p>
+      <div class="letter-footer-actions">
+        <button id="letter-replay" class="ui-button ui-button-primary" type="button">
+          Jogar de novo ✨
+        </button>
+        <button id="letter-close-btn" class="ui-button" type="button">
+          Voltar aos créditos
+        </button>
+      </div>
+    </article>
+  </div>
 
   <script src="script.js"></script>
 </body>

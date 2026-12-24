@@ -1,72 +1,39 @@
-# Emo Rescue
+# Emo Rescue — Edição de Natal 🎄❤️
 
 > Mini gamezinhu `<3` feito em `HTML`, `CSS` e `JavaScript`, pronto para rodar no `GitHub Pages`.
 
-Em **Emo Rescue**, você guia a garota ruiva por **3 fases curtinhas** para salvar o garoto emo em uma noite cheia de neon, portais, clima dramático e trilha procedural.
+Em **Emo Rescue — Edição de Natal**, você guia a garota ruiva por **4 fases natalinas** (incluindo a **Fase Bônus — Noite de Natal**) cheias de neve brilhante, pisca-piscas, corações coletáveis e presentes pula-pula para salvar o garoto emo e abrir uma cartinha especial de Natal.
 
-## Preview
+## Destaques da Edição de Natal
 
-- visual neon com vibe emo
-- gameplay de plataforma 2D
-- feito para funcionar bem em desktop e mobile
-
-## Features
-
-- **3 fases** com progressão própria
-- **menu inicial** com seleção de fase
-- **checkpoints** e respawn ajustado
-- **trilha procedural** com variação por fase
-- **efeitos sonoros** com botão de mute
-- **pause**, **cutscene final** e **créditos**
-- **parallax**, clima, partículas e efeitos visuais
-- **bloom fake**, **vinheta**, **scanlines** e glow no portal
-- **touch controls** para celular
-- **tela cheia**
+- **4 fases** com progressão própria + **Fase 4 (Bônus) — Noite de Natal** com plataformas móveis, presentes trampolim e Árvore de Natal brilhante
+- **12 corações coletáveis** (3 por fase) com título especial ao final
+- **Cartinha de Natal interativa** na tela de vitória (fácil de personalizar no topo de `script.js` em `CHRISTMAS_LETTER`)
+- **Clima natalino estrelado:** neve cintilante, pisca-piscas nas plataformas, gorrinhos de Natal nos personagens e Estrela de Natal
+- **Física aprimorada:** Coyote Time, Jump Buffer, pulo variável e limites de tela
+- **Trilha procedural natalina** (caixinha de música synth-emo) + efeitos sonoros na `Web Audio API`
+- **Controles mobile ergonômicos** (`◀ ▶` na esquerda, `Pular` na direita) e modo tela cheia
 
 ## Controles
 
 ### Desktop
-
 - `←` / `A` — andar para a esquerda
 - `→` / `D` — andar para a direita
 - `↑` / `W` / `Espaço` — pular
-- `Enter` — começar ou reiniciar
+- `Enter` — começar / abrir cartinha na vitória
 - `P` / `Esc` — pausar
 
 ### Mobile
-
 Use os botões de toque na tela. Para uma experiência melhor, jogue em **modo horizontal** ou ative a **tela cheia**.
 
 ## Como rodar
 
-Como o projeto é estático, basta abrir o arquivo `index.html` no navegador.
+Como o projeto é estático, basta abrir `index.html` no navegador ou publicar diretamente via GitHub Pages.
 
-Se preferir, você também pode servir a pasta com qualquer servidor estático simples.
+## Personalizar a cartinha de Natal
 
-## Estrutura do projeto
-
-```text
-emo-rescue-game/
-├── index.html
-├── style.css
-├── script.js
-└── README.md
-```
-
-## Stack
-
-- `HTML5 Canvas`
-- `CSS3`
-- `JavaScript` puro
-- `Web Audio API`
-
-## Destaques de implementação
-
-- interface pensada para `GitHub Pages`
-- feedback visual e sonoro sem assets externos
-- gameplay com foco em responsividade
-- layout adaptado para telas menores
+Abra `script.js` e edite o objeto `CHRISTMAS_LETTER` logo nas primeiras linhas do arquivo.
 
 ## Créditos
 
-Criado por **Felipe Gardenghi**.
+Criado com carinho por **Felipe Gardenghi**.
