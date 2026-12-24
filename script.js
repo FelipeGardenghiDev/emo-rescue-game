@@ -72,6 +72,7 @@ const FONT = "Montserrat, -apple-system, BlinkMacSystemFont, sans-serif";
 const GRAVITY = 0.48;
 const MOVE_SPEED = 4.65;
 const JUMP_SPEED = -11.4;
+const DOUBLE_JUMP_SPEED = -10.5;
 const VARIABLE_JUMP_CUT = 0.56;
 const TURN_BOOST = 1.12;
 const GROUND_STOP_FRICTION = 0.56;
@@ -82,6 +83,7 @@ const RESPAWN_LOCK_FRAMES = 18;
 const RESPAWN_DROP_HEIGHT = 18;
 const FALLING_SHAKE_FRAMES = 32;
 const FALLING_RESPAWN_FRAMES = 150;
+const CRYSTAL_RESPAWN_FRAMES = 135;
 const MUSIC_STEP_DURATION = 0.36;
 const FRAME_UNIT = 1000 / 60;
 const MAX_FRAME_MS = 1000 / 24;
@@ -105,6 +107,7 @@ const keys = {
   right: false,
   jump: false,
   jumpHeld: false,
+  jumpJustPressed: false,
 };
 
 // ============================================================================
@@ -262,197 +265,220 @@ const levels = [
     ],
   },
 
-  // FASE 04 — Escalada vertical sob a Aurora Boreal
+  // FASE 04 — Desbloqueio do Pulo Duplo!
   {
     name: "Torre dos Sinos",
     biome: "aurora",
-    hint: "Suba em zigue-zague pela torre sob a aurora para pegar a chave no alto.",
-    start: { x: 48, y: 386 },
-    checkpoint: { x: 480, y: 246, width: 24, height: 54, spawn: { x: 472, y: 246 }, label: "Checkpoint no mirante da torre" },
-    key: { x: 164, y: 120, color: "#6ee7b7" },
+    hint: "Pegue as Asas de Pulo Duplo no centro para vencer o grande salto até a chave!",
+    start: { x: 46, y: 386 },
+    checkpoint: { x: 320, y: 266, width: 24, height: 54, spawn: { x: 344, y: 266 }, label: "Checkpoint do altar" },
+    powerUp: { type: "double-jump", x: 392, y: 274, collected: false },
+    key: { x: 146, y: 102, color: "#6ee7b7" },
     goal: { x: 874, y: 198, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l4-h1", x: 332, y: 338 },
-      { id: "l4-h2", x: 256, y: 170 },
-      { id: "l4-h3", x: 668, y: 192 },
+      { id: "l4-h1", x: 222, y: 326 },
+      { id: "l4-h2", x: 256, y: 162 },
+      { id: "l4-h3", x: 656, y: 156 },
     ],
     trampolines: [],
+    refreshCrystals: [],
     platforms: [
-      { x: 0, y: 440, width: 196, height: 100 },
-      { x: 246, y: 382, width: 120, height: 18 },
-      { x: 416, y: 300, width: 124, height: 18 },
-      { x: 246, y: 220, width: 118, height: 18 },
-      { x: 118, y: 168, width: 108, height: 18 },
-      { x: 422, y: 166, width: 114, height: 18 },
-      { x: 604, y: 238, width: 124, height: 18 },
+      { x: 0, y: 440, width: 170, height: 100 },
+      { x: 186, y: 376, width: 102, height: 18 },
+      // Altar central do Pulo Duplo
+      { x: 306, y: 320, width: 132, height: 18 },
+      // Degrau alto (164px acima do altar — EXIGE Pulo Duplo!)
+      { x: 108, y: 156, width: 120, height: 18 },
+      // Plataforma intermediária alta (abismo de 230px — EXIGE Pulo Duplo!)
+      { x: 458, y: 198, width: 112, height: 18 },
+      // Grande salto final de 246px com Pulo Duplo até o portal
       { x: 816, y: 260, width: 144, height: 280 },
     ],
     hazards: [
-      { x: 224, y: 442, width: 162, height: 18 },
-      { x: 430, y: 442, width: 162, height: 18 },
-      { x: 636, y: 442, width: 144, height: 18 },
+      { x: 188, y: 442, width: 180, height: 18 },
+      { x: 400, y: 442, width: 180, height: 18 },
+      { x: 616, y: 442, width: 180, height: 18 },
     ],
   },
 
-  // FASE 05 — Introdução dos presentes pula-pula
+  // FASE 05 — Pulo Duplo + Presentes Trampolim (grandes altitudes e vãos!)
   {
     name: "Jardim dos Presentes",
     biome: "aurora",
-    hint: "Salte sobre as caixas de presente para alcançar os terraços mais altos.",
+    hint: "Combine o impulso dos presentes com o Pulo Duplo no ar para alcançar os terraços!",
     start: { x: 42, y: 386 },
-    checkpoint: { x: 424, y: 182, width: 24, height: 54, spawn: { x: 446, y: 182 }, label: "Checkpoint no jardim suspenso" },
-    key: { x: 676, y: 116, color: "#f5d076" },
+    checkpoint: { x: 386, y: 164, width: 24, height: 54, spawn: { x: 410, y: 164 }, label: "Checkpoint no jardim suspenso" },
+    key: { x: 676, y: 84, color: "#f5d076" },
     goal: { x: 874, y: 238, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l5-h1", x: 244, y: 278 },
-      { id: "l5-h2", x: 560, y: 210 },
-      { id: "l5-h3", x: 760, y: 170 },
+      { id: "l5-h1", x: 242, y: 244 },
+      { id: "l5-h2", x: 548, y: 150 },
+      { id: "l5-h3", x: 766, y: 168 },
     ],
     trampolines: [
-      { x: 226, y: 392, width: 36, height: 26, bounce: -15.3, squish: 0, box: "#e11d48", ribbon: "#f5d076" },
-      { x: 542, y: 342, width: 36, height: 26, bounce: -15.4, squish: 0, box: "#0284c7", ribbon: "#e0f2fe" },
+      { x: 214, y: 392, width: 36, height: 26, bounce: -15.3, squish: 0, box: "#e11d48", ribbon: "#f5d076" },
+      { x: 526, y: 348, width: 36, height: 26, bounce: -15.4, squish: 0, box: "#0284c7", ribbon: "#e0f2fe" },
     ],
+    refreshCrystals: [],
     platforms: [
-      { x: 0, y: 440, width: 162, height: 100 },
-      { x: 192, y: 418, width: 114, height: 18 },
-      { x: 300, y: 236, width: 192, height: 18 },
-      { x: 506, y: 368, width: 112, height: 18 },
-      { x: 622, y: 164, width: 126, height: 18 },
+      { x: 0, y: 440, width: 148, height: 100 },
+      { x: 182, y: 418, width: 102, height: 18 },
+      { x: 340, y: 218, width: 136, height: 18 },
+      { x: 492, y: 374, width: 104, height: 18 },
+      // Terraço altíssimo (240px acima do 2º trampolim — exige Trampolim + Pulo Duplo!)
+      { x: 634, y: 134, width: 112, height: 18 },
       { x: 822, y: 300, width: 138, height: 240 },
     ],
     hazards: [
-      { x: 334, y: 442, width: 144, height: 18 },
-      { x: 644, y: 442, width: 144, height: 18 },
+      { x: 306, y: 442, width: 162, height: 18 },
+      { x: 622, y: 442, width: 180, height: 18 },
     ],
   },
 
-  // FASE 06 — Plataformas móveis (horizontal + elevador vertical)
+  // FASE 06 — Elevadores Esmagadores (Crushers!) + Pulo Duplo
   {
     name: "Galeria das Estrelas",
     biome: "aurora",
-    hint: "Sincronize os saltos com o elevador de gelo até a galeria superior.",
-    start: { x: 46, y: 382 },
-    checkpoint: { x: 432, y: 294, width: 24, height: 54, spawn: { x: 442, y: 294 }, label: "Checkpoint da galeria" },
-    key: { x: 696, y: 128, color: "#93c5fd" },
-    goal: { x: 874, y: 218, width: 46, height: 62, type: "portal" },
+    hint: "Cuidado com os tetos de pedra sobre os elevadores — pule antes de ser esmagada!",
+    start: { x: 44, y: 382 },
+    checkpoint: { x: 416, y: 274, width: 24, height: 54, spawn: { x: 440, y: 274 }, label: "Checkpoint da galeria central" },
+    key: { x: 716, y: 112, color: "#93c5fd" },
+    goal: { x: 874, y: 226, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l6-h1", x: 256, y: 320 },
-      { id: "l6-h2", x: 562, y: 196 },
-      { id: "l6-h3", x: 744, y: 258 },
+      { id: "l6-h1", x: 264, y: 222 },
+      { id: "l6-h2", x: 586, y: 196 },
+      { id: "l6-h3", x: 750, y: 268 },
     ],
     trampolines: [],
+    refreshCrystals: [],
     platforms: [
-      { x: 0, y: 436, width: 148, height: 104 },
-      { x: 216, baseX: 216, y: 376, baseY: 376, width: 100, height: 18, moving: { axis: "x", range: 46, speed: 0.026, phase: 0 } },
-      { x: 390, y: 348, width: 120, height: 18 },
-      { x: 522, baseX: 522, y: 264, baseY: 264, width: 92, height: 18, moving: { axis: "y", range: 64, speed: 0.024, phase: 0.5 } },
-      { x: 644, y: 176, width: 118, height: 18 },
-      { x: 696, y: 312, width: 96, height: 18 },
-      { x: 822, y: 280, width: 138, height: 260 },
+      { x: 0, y: 436, width: 146, height: 104 },
+      // Elevador 1 + Teto esmagador logo acima (vão mínimo = 40px < 52px!)
+      { x: 214, baseX: 214, y: 318, baseY: 318, width: 100, height: 18, moving: { axis: "y", range: 82, speed: 0.026, phase: 0 } },
+      { x: 204, y: 158, width: 120, height: 38 },
+      // Ilha segura do checkpoint
+      { x: 392, y: 328, width: 118, height: 18 },
+      // Elevador 2 + Teto esmagador logo acima (vão mínimo = 38px < 52px!)
+      { x: 548, baseX: 548, y: 286, baseY: 286, width: 96, height: 18, moving: { axis: "y", range: 82, speed: 0.028, phase: 2.1 } },
+      { x: 538, y: 132, width: 116, height: 34 },
+      // Galeria da chave (alcançável com Pulo Duplo saindo do elevador 2!)
+      { x: 682, y: 162, width: 94, height: 18 },
+      { x: 822, y: 288, width: 138, height: 252 },
     ],
     hazards: [
-      { x: 176, y: 442, width: 180, height: 18 },
-      { x: 400, y: 442, width: 180, height: 18 },
-      { x: 620, y: 442, width: 162, height: 18 },
+      { x: 168, y: 442, width: 198, height: 18 },
+      { x: 398, y: 442, width: 198, height: 18 },
+      { x: 622, y: 442, width: 180, height: 18 },
     ],
   },
 
-  // FASE 07 — Introdução às pontes de neve que cedem ao pisar!
+  // FASE 07 — Caminho do Vento (Pontes de neve frágeis + grandes vãos de Pulo Duplo!)
   {
     name: "Caminho do Vento",
     biome: "cathedral",
-    hint: "Atenção: as pontes claras de neve cedem logo após pisar, mas voltam depois!",
-    start: { x: 44, y: 366 },
-    checkpoint: { x: 446, y: 248, width: 24, height: 54, spawn: { x: 458, y: 248 }, label: "Checkpoint da pedra firme" },
-    key: { x: 690, y: 168, color: "#c4b5fd" },
+    hint: "As pontes claras cedem ao pisar! Encadeie o Pulo Duplo para cruzar o abismo.",
+    start: { x: 42, y: 366 },
+    checkpoint: { x: 438, y: 248, width: 24, height: 54, spawn: { x: 454, y: 248 }, label: "Checkpoint da pedra firme" },
+    key: { x: 696, y: 118, color: "#c4b5fd" },
     goal: { x: 874, y: 238, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l7-h1", x: 242, y: 320 },
-      { id: "l7-h2", x: 356, y: 278 },
-      { id: "l7-h3", x: 604, y: 214 },
+      { id: "l7-h1", x: 256, y: 300 },
+      { id: "l7-h2", x: 570, y: 186 },
+      { id: "l7-h3", x: 774, y: 196 },
     ],
     trampolines: [],
+    refreshCrystals: [],
     platforms: [
-      { x: 0, y: 420, width: 146, height: 120 },
-      { x: 188, y: 368, width: 96, height: 18, falling: true },
-      { x: 312, y: 326, width: 92, height: 18, falling: true },
-      { x: 426, y: 302, width: 112, height: 18 },
-      { x: 564, y: 262, width: 88, height: 18, falling: true },
-      { x: 662, y: 218, width: 108, height: 18 },
+      { x: 0, y: 420, width: 132, height: 120 },
+      { x: 220, y: 356, width: 84, height: 18, falling: true },
+      { x: 416, y: 302, width: 108, height: 18 },
+      { x: 540, y: 244, width: 80, height: 18, falling: true },
+      // Chave bem alta acima da ponte frágil (exige Pulo Duplo)
+      { x: 658, y: 168, width: 102, height: 18 },
       { x: 820, y: 300, width: 140, height: 240 },
     ],
     hazards: [
-      { x: 170, y: 442, width: 198, height: 18 },
-      { x: 406, y: 442, width: 180, height: 18 },
-      { x: 620, y: 442, width: 162, height: 18 },
+      { x: 152, y: 442, width: 216, height: 18 },
+      { x: 396, y: 442, width: 198, height: 18 },
+      { x: 616, y: 442, width: 180, height: 18 },
     ],
   },
 
-  // FASE 08 — Cela das Estrelas (clássica elevada)
+  // FASE 08 — Cela das Estrelas (NOVO: Cristais de Recarga no Ar estilo Celeste!)
   {
     name: "Cela das Estrelas",
     biome: "cathedral",
-    hint: "Suba até o checkpoint seguro, pegue a chave e salte sobre os cristais.",
-    start: { x: 48, y: 384 },
-    checkpoint: { x: 384, y: 180, width: 24, height: 54, spawn: { x: 386, y: 180 }, label: "Checkpoint no alto da cela" },
-    key: { x: 454, y: 184, color: "#fb7185" },
+    hint: "Toque os Cristais Azuis no ar para recarregar seu Pulo Duplo sobre os abismos!",
+    start: { x: 46, y: 384 },
+    checkpoint: { x: 396, y: 178, width: 24, height: 54, spawn: { x: 404, y: 178 }, label: "Checkpoint no alto da cela" },
+    key: { x: 462, y: 180, color: "#fb7185" },
     goal: { x: 868, y: 198, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l8-h1", x: 242, y: 244 },
-      { id: "l8-h2", x: 582, y: 226 },
-      { id: "l8-h3", x: 730, y: 176 },
+      { id: "l8-h1", x: 244, y: 238 },
+      { id: "l8-h2", x: 610, y: 156 },
+      { id: "l8-h3", x: 742, y: 212 },
     ],
     trampolines: [],
+    refreshCrystals: [
+      { x: 256, y: 294, cooldown: 0 },
+      { x: 628, y: 224, cooldown: 0 },
+      { x: 740, y: 176, cooldown: 0 },
+    ],
     platforms: [
-      { x: 0, y: 438, width: 148, height: 102 },
-      { x: 166, y: 388, width: 92, height: 18 },
-      { x: 298, y: 340, width: 96, height: 18 },
-      { x: 206, y: 284, width: 92, height: 18 },
-      { x: 368, y: 234, width: 122, height: 18 },
-      { x: 528, y: 288, width: 126, height: 18 },
-      { x: 686, y: 238, width: 102, height: 18 },
+      { x: 0, y: 438, width: 140, height: 102 },
+      // Grande subida usando Cristal 1 + Pulo Duplo!
+      { x: 378, y: 232, width: 126, height: 18 },
+      // Ilha pequena com espinho no meio
+      { x: 544, y: 304, width: 92, height: 18 },
+      // Abismo de 280px vencido com Cristais 2 e 3 no ar!
       { x: 816, y: 260, width: 144, height: 280 },
     ],
     hazards: [
-      { x: 164, y: 438, width: 110, height: 18 },
-      { x: 312, y: 438, width: 116, height: 18 },
-      { x: 470, y: 438, width: 122, height: 18 },
-      { x: 636, y: 438, width: 136, height: 18 },
-      { x: 572, y: 270, width: 36, height: 18 },
-      { x: 720, y: 220, width: 36, height: 18 },
+      { x: 162, y: 440, width: 198, height: 18 },
+      { x: 390, y: 440, width: 198, height: 18 },
+      { x: 616, y: 440, width: 180, height: 18 },
+      { x: 572, y: 286, width: 36, height: 18 },
     ],
   },
 
-  // FASE 09 — Catedral de Inverno (combinação completa!)
+  // FASE 09 — Catedral de Inverno (Desafio Completo: Trampolim + Esmagador + Ponte Frágil + Cristal!)
   {
     name: "Catedral de Inverno",
     biome: "cathedral",
-    hint: "Combine presente trampolim, ponte de neve e elevador até o último portal.",
-    start: { x: 42, y: 386 },
-    checkpoint: { x: 382, y: 176, width: 24, height: 54, spawn: { x: 404, y: 176 }, label: "Checkpoint da nave central" },
-    key: { x: 670, y: 116, color: "#f5d076" },
+    hint: "Desafio completo: trampolim, elevador esmagador, ponte frágil e cristal aéreo!",
+    start: { x: 40, y: 386 },
+    checkpoint: { x: 374, y: 182, width: 24, height: 54, spawn: { x: 396, y: 182 }, label: "Checkpoint da nave central" },
+    key: { x: 676, y: 86, color: "#f5d076" },
     goal: { x: 874, y: 198, width: 46, height: 62, type: "portal" },
     hearts: [
-      { id: "l9-h1", x: 214, y: 272 },
-      { id: "l9-h2", x: 546, y: 204 },
-      { id: "l9-h3", x: 726, y: 240 },
+      { id: "l9-h1", x: 204, y: 254 },
+      { id: "l9-h2", x: 534, y: 190 },
+      { id: "l9-h3", x: 756, y: 162 },
     ],
     trampolines: [
-      { x: 196, y: 390, width: 36, height: 26, bounce: -15.3, squish: 0, box: "#7c3aed", ribbon: "#f5d076" },
+      { x: 184, y: 390, width: 36, height: 26, bounce: -15.3, squish: 0, box: "#7c3aed", ribbon: "#f5d076" },
+    ],
+    refreshCrystals: [
+      { x: 642, y: 176, cooldown: 0 },
+      { x: 760, y: 210, cooldown: 0 },
     ],
     platforms: [
-      { x: 0, y: 440, width: 136, height: 100 },
-      { x: 164, y: 416, width: 102, height: 18 },
-      { x: 260, y: 230, width: 204, height: 18 },
-      { x: 500, y: 254, width: 92, height: 18, falling: true },
-      { x: 626, baseX: 626, y: 224, baseY: 224, width: 92, height: 18, moving: { axis: "y", range: 58, speed: 0.025, phase: 0 } },
-      { x: 626, y: 164, width: 108, height: 18 },
+      { x: 0, y: 440, width: 128, height: 100 },
+      { x: 154, y: 416, width: 96, height: 18 },
+      // Nave central segura (checkpoint)
+      { x: 280, y: 236, width: 168, height: 18 },
+      // Ponte frágil após o checkpoint
+      { x: 492, y: 266, width: 82, height: 18, falling: true },
+      // Elevador com teto esmagador no meio da catedral
+      { x: 598, baseX: 598, y: 298, baseY: 298, width: 88, height: 18, moving: { axis: "y", range: 64, speed: 0.028, phase: 0 } },
+      // Teto esmagador + plataforma da chave no topo! (vão no topo do elevador = 234 - 186 = 48px < 52px!)
+      { x: 648, y: 136, width: 94, height: 50 },
       { x: 816, y: 260, width: 144, height: 280 },
     ],
     hazards: [
-      { x: 294, y: 442, width: 180, height: 18 },
-      { x: 510, y: 442, width: 252, height: 18 },
-      { x: 320, y: 212, width: 36, height: 18 },
+      { x: 274, y: 442, width: 216, height: 18 },
+      { x: 514, y: 442, width: 270, height: 18 },
+      { x: 312, y: 218, width: 36, height: 18 },
     ],
   },
 
@@ -460,34 +486,41 @@ const levels = [
   {
     name: "Noite de Natal",
     biome: "christmas",
-    hint: "Pegue a Estrela de Natal no topo para quebrar o globo de neve e libertar o garoto!",
+    hint: "Use tudo que aprendeu para alcançar a Estrela de Natal no topo e salvar o garoto!",
     isBonusChristmas: true,
-    start: { x: 42, y: 386 },
+    start: { x: 40, y: 386 },
     checkpoint: { x: 298, y: 176, width: 24, height: 54, spawn: { x: 326, y: 176 }, label: "Checkpoint das Luzes de Natal" },
-    key: { x: 564, y: 92, color: "#f5d076", isStar: true },
+    key: { x: 564, y: 66, color: "#f5d076", isStar: true },
     goal: { x: 794, y: 118, width: 84, height: 142, type: "rescue" },
     treePos: { x: 896, y: 260 },
     hearts: [
-      { id: "l10-h1", x: 252, y: 286 },
-      { id: "l10-h2", x: 516, y: 192 },
-      { id: "l10-h3", x: 686, y: 244 },
+      { id: "l10-h1", x: 246, y: 272 },
+      { id: "l10-h2", x: 472, y: 158 },
+      { id: "l10-h3", x: 690, y: 222 },
     ],
     trampolines: [
-      { x: 242, y: 384, width: 36, height: 26, bounce: -15.2, squish: 0, ribbon: "#f5d076", box: "#e11d48" },
-      { x: 676, y: 334, width: 36, height: 26, bounce: -15.4, squish: 0, ribbon: "#fb7185", box: "#16a34a" },
+      { x: 230, y: 384, width: 36, height: 26, bounce: -15.2, squish: 0, ribbon: "#f5d076", box: "#e11d48" },
+      { x: 670, y: 336, width: 36, height: 26, bounce: -15.4, squish: 0, ribbon: "#fb7185", box: "#16a34a" },
+    ],
+    refreshCrystals: [
+      { x: 468, y: 214, cooldown: 0 },
+      { x: 626, y: 174, cooldown: 0 },
     ],
     platforms: [
-      { x: 0, y: 440, width: 165, height: 100 },
-      { x: 198, y: 410, width: 118, height: 18 },
-      { x: 288, y: 230, width: 134, height: 18 },
-      { x: 516, baseX: 516, y: 240, baseY: 240, width: 112, height: 18, moving: { axis: "x", range: 54, speed: 0.024, phase: 0 } },
-      { x: 520, y: 140, width: 116, height: 18 },
-      { x: 644, y: 360, width: 100, height: 18 },
+      { x: 0, y: 440, width: 154, height: 100 },
+      { x: 188, y: 410, width: 116, height: 18 },
+      { x: 288, y: 230, width: 132, height: 18 },
+      // Ponte de neve móvel sob o céu da Estrela
+      { x: 512, baseX: 512, y: 258, baseY: 258, width: 104, height: 18, moving: { axis: "x", range: 52, speed: 0.025, phase: 0 } },
+      // Ilha altíssima da Estrela de Natal (alcançável com Cristal + Pulo Duplo!)
+      { x: 520, y: 118, width: 112, height: 18 },
+      // Plataforma do 2º presente trampolim
+      { x: 640, y: 362, width: 96, height: 18 },
       { x: 742, y: 260, width: 218, height: 280 },
     ],
     hazards: [
-      { x: 344, y: 440, width: 126, height: 18 },
-      { x: 500, y: 440, width: 126, height: 18 },
+      { x: 332, y: 440, width: 144, height: 18 },
+      { x: 498, y: 440, width: 126, height: 18 },
     ],
   },
 ];
@@ -507,6 +540,7 @@ const game = {
   messageTimer: 0,
   message: "",
   player: createPlayer(getSpawnPoint(levels[0].start)),
+  doubleJumpUnlocked: false,
   collectedKey: false,
   respawnTimer: 0,
   endingUnlocked: false,
@@ -552,6 +586,7 @@ function createPlayer(start) {
     wasGrounded: false,
     coyoteTimer: 0,
     jumpBufferTimer: 0,
+    airJumpsLeft: 0,
     squashTimer: 0,
     boostTrailTimer: 0,
     facing: 1,
@@ -589,6 +624,11 @@ function resetDynamicPlatforms(level) {
       p.fallOffset = 0;
     }
   }
+  if (level.refreshCrystals) {
+    for (const c of level.refreshCrystals) {
+      c.cooldown = 0;
+    }
+  }
 }
 
 function clearLevelProgress() {
@@ -604,12 +644,22 @@ function spawnPlayer() {
   const spawnBase = game.activeCheckpoint ? game.activeCheckpoint.spawn : level.start;
   const spawn = getSpawnPoint(spawnBase);
   game.player = createPlayer(spawn);
+  game.player.airJumpsLeft = game.doubleJumpUnlocked ? 1 : 0;
   game.player.vy = 0.8;
   game.respawnTimer = RESPAWN_LOCK_FRAMES;
 }
 
 function enterLevel() {
   clearLevelProgress();
+  // Fases 05+ já iniciam com Pulo Duplo desbloqueado (mesmo via Seleção de Fases)
+  if (game.levelIndex >= 4) {
+    game.doubleJumpUnlocked = true;
+  } else if (game.levelIndex < 3) {
+    game.doubleJumpUnlocked = false;
+  } else if (levels[3].powerUp) {
+    // Na Fase 04, o altar fica disponível se ainda não tiver desbloqueado
+    levels[3].powerUp.collected = game.doubleJumpUnlocked;
+  }
   spawnPlayer();
   const lvl = getLevel();
   game.message = `Fase ${String(game.levelIndex + 1).padStart(2, "0")}: ${lvl.hint}`;
@@ -631,6 +681,10 @@ function startGame(stageIndex = game.selectedMenuLevel) {
   game.runStartTime = performance.now();
   game.runElapsedSec = 0;
   game.letterUnlocked = false;
+  game.doubleJumpUnlocked = stageIndex >= 4;
+  if (levels[3].powerUp) {
+    levels[3].powerUp.collected = game.doubleJumpUnlocked;
+  }
   enterLevel();
   playSound("start");
   updateUiState();
@@ -1125,6 +1179,27 @@ function playSoundNow(name) {
     playTone({ type: "triangle", frequency: 290, frequencyEnd: 460, duration: 0.12, gain: 0.04 });
     return;
   }
+  if (name === "double-jump") {
+    playTone({ type: "sine", frequency: 480, frequencyEnd: 780, duration: 0.14, gain: 0.045 });
+    playTone({ type: "triangle", frequency: 720, frequencyEnd: 1080, duration: 0.12, gain: 0.028, delay: 0.03 });
+    return;
+  }
+  if (name === "powerup") {
+    [440, 554.37, 659.25, 880, 1108.73].forEach((f, idx) => {
+      playTone({ type: "sine", frequency: f, duration: 0.22, gain: 0.048, delay: idx * 0.055 });
+    });
+    return;
+  }
+  if (name === "crystal") {
+    playTone({ type: "sine", frequency: 740, frequencyEnd: 1175, duration: 0.13, gain: 0.045 });
+    playTone({ type: "triangle", frequency: 1480, duration: 0.1, gain: 0.025, delay: 0.03 });
+    return;
+  }
+  if (name === "crush") {
+    playTone({ type: "sawtooth", frequency: 165, frequencyEnd: 48, duration: 0.26, gain: 0.065 });
+    playNoise({ duration: 0.16, gain: 0.038 });
+    return;
+  }
   if (name === "bounce") {
     playTone({ type: "sine", frequency: 260, frequencyEnd: 760, duration: 0.22, gain: 0.058 });
     playTone({ type: "triangle", frequency: 520, frequencyEnd: 1020, duration: 0.16, gain: 0.032, delay: 0.04 });
@@ -1353,6 +1428,17 @@ function updateEffects() {
     }
   }
 
+  if (level.refreshCrystals) {
+    for (const c of level.refreshCrystals) {
+      if (c.cooldown > 0) {
+        c.cooldown = Math.max(0, c.cooldown - game.frameDelta);
+        if (c.cooldown === 0) {
+          addFlash(c.x, c.y, "#38bdf8", 8, 16);
+        }
+      }
+    }
+  }
+
   if (game.endingUnlocked && game.cageOpenProgress < 1) {
     game.cageOpenProgress = Math.min(1, game.cageOpenProgress + 0.06 * game.frameDelta);
   }
@@ -1403,6 +1489,44 @@ function updateEffects() {
 // ============================================================================
 // GAMEPLAY & FÍSICA
 // ============================================================================
+function isPlayerCrushed(player, platforms) {
+  const core = {
+    x: player.x + 4,
+    y: player.y + 4,
+    width: player.width - 8,
+    height: player.height - 8,
+  };
+  for (const p of platforms) {
+    if (p.falling && p.fallState === "gone") continue;
+    if (rectsOverlap(core, p)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function resolveMovingPlatformPush(player, platforms) {
+  for (const p of platforms) {
+    if (!p.moving) continue;
+    if (!rectsOverlap(player, p)) continue;
+
+    // Empurra a personagem na direção do movimento da plataforma móvel
+    if (p.dy < 0) {
+      player.y = p.y - player.height;
+      player.vy = Math.min(player.vy, 0);
+      player.grounded = true;
+      player.standingPlatform = p;
+    } else if (p.dy > 0) {
+      player.y = p.y + p.height;
+      player.vy = Math.max(player.vy, 0);
+    } else if (p.dx > 0) {
+      player.x = p.x + p.width;
+    } else if (p.dx < 0) {
+      player.x = p.x - player.width;
+    }
+  }
+}
+
 function updatePlaying() {
   const player = game.player;
   const level = getLevel();
@@ -1420,9 +1544,11 @@ function updatePlaying() {
     player.standingPlatform = null;
     resolvePlatformCollisions(player, level.platforms, "y");
     updatePlayerHair(player);
+    keys.jumpJustPressed = false;
     return;
   }
 
+  // Carrega a personagem sobre plataformas móveis e verifica esmagamento
   if (player.grounded && player.standingPlatform) {
     if (player.standingPlatform.dx) player.x += player.standingPlatform.dx;
     if (player.standingPlatform.dy) player.y += player.standingPlatform.dy;
@@ -1432,8 +1558,16 @@ function updatePlaying() {
     }
   }
 
+  resolveMovingPlatformPush(player, level.platforms);
+  if (isPlayerCrushed(player, level.platforms)) {
+    keys.jumpJustPressed = false;
+    failLevel("Esmagada! Pule antes de encostar no teto!", true);
+    return;
+  }
+
   if (player.grounded) {
     player.coyoteTimer = COYOTE_FRAMES;
+    player.airJumpsLeft = game.doubleJumpUnlocked ? 1 : 0;
   } else {
     player.coyoteTimer = Math.max(0, player.coyoteTimer - game.frameDelta);
   }
@@ -1463,6 +1597,7 @@ function updatePlaying() {
     if (Math.abs(player.vx) < 0.15) player.vx = 0;
   }
 
+  // Pulo normal (chão / coyote time) OU Pulo Duplo no ar!
   const wantsJump = player.jumpBufferTimer > 0 || (keys.jump && player.grounded);
   if (wantsJump && player.coyoteTimer > 0) {
     player.vy = JUMP_SPEED;
@@ -1470,9 +1605,21 @@ function updatePlaying() {
     player.standingPlatform = null;
     player.coyoteTimer = 0;
     player.jumpBufferTimer = 0;
+    keys.jumpJustPressed = false;
     addParticles(player.x + player.width / 2, player.y + player.height, "#e0f2fe", 5, 1.3);
     playSound("jump");
+  } else if (keys.jumpJustPressed && !player.grounded && player.coyoteTimer <= 0 && player.airJumpsLeft > 0) {
+    player.vy = DOUBLE_JUMP_SPEED;
+    player.airJumpsLeft -= 1;
+    player.jumpBufferTimer = 0;
+    keys.jumpJustPressed = false;
+    addFlash(player.x + player.width / 2, player.y + player.height - 2, "#38bdf8", 9, 18);
+    addParticles(player.x + player.width / 2, player.y + player.height, "#38bdf8", 8, 2.0);
+    addParticles(player.x + player.width / 2, player.y + player.height, "#f5d076", 4, 1.6);
+    playSound("double-jump");
   }
+
+  keys.jumpJustPressed = false;
 
   if (!keys.jump && player.vy < -4.2) {
     player.vy *= Math.pow(VARIABLE_JUMP_CUT, 0.25 * game.frameDelta);
@@ -1496,9 +1643,18 @@ function updatePlaying() {
   player.standingPlatform = null;
   resolvePlatformCollisions(player, level.platforms, "y");
 
-  if (player.grounded && !player.wasGrounded) {
-    player.squashTimer = 8;
-    addParticles(player.x + player.width / 2, player.y + player.height, "#ffffff", 4, 1.1);
+  // Verificação final de esmagamento após resolução de colisões
+  if (isPlayerCrushed(player, level.platforms)) {
+    failLevel("Esmagada! Cuidado com as plataformas móveis!", true);
+    return;
+  }
+
+  if (player.grounded) {
+    player.airJumpsLeft = game.doubleJumpUnlocked ? 1 : 0;
+    if (!player.wasGrounded) {
+      player.squashTimer = 8;
+      addParticles(player.x + player.width / 2, player.y + player.height, "#ffffff", 4, 1.1);
+    }
   }
 
   updatePlayerHair(player);
@@ -1508,6 +1664,40 @@ function updatePlaying() {
     return;
   }
 
+  // Power-up de Pulo Duplo (Fase 04)
+  if (level.powerUp && !level.powerUp.collected) {
+    const pu = level.powerUp;
+    if (rectsOverlap(player, { x: pu.x - 16, y: pu.y - 16, width: 32, height: 32 })) {
+      pu.collected = true;
+      game.doubleJumpUnlocked = true;
+      player.airJumpsLeft = 1;
+      game.screenShake = 6;
+      game.message = "PULO DUPLO DESBLOQUEADO! Aperte Pular novamente no ar!";
+      game.messageTimer = 240;
+      addFlash(pu.x, pu.y, "#38bdf8", 22, 32);
+      addFlash(pu.x, pu.y, "#f5d076", 14, 24);
+      addParticles(pu.x, pu.y, "#38bdf8", 18, 3.2);
+      addParticles(pu.x, pu.y, "#f5d076", 12, 2.5);
+      addFloatingText(pu.x, pu.y - 14, "PULO DUPLO!", "#f5d076");
+      playSound("powerup");
+    }
+  }
+
+  // Cristais de Recarga Aérea (Fases 08, 09, 10)
+  if (level.refreshCrystals) {
+    for (const c of level.refreshCrystals) {
+      if (c.cooldown > 0) continue;
+      if (rectsOverlap(player, { x: c.x - 14, y: c.y - 14, width: 28, height: 28 })) {
+        c.cooldown = CRYSTAL_RESPAWN_FRAMES;
+        player.airJumpsLeft = 1;
+        addFlash(c.x, c.y, "#38bdf8", 12, 20);
+        addParticles(c.x, c.y, "#38bdf8", 10, 2.2);
+        addFloatingText(c.x, c.y - 12, "+PULO", "#7dd3fc");
+        playSound("crystal");
+      }
+    }
+  }
+
   if (level.trampolines) {
     for (const tramp of level.trampolines) {
       if (rectsOverlap(player, tramp) && player.vy >= -2) {
@@ -1515,6 +1705,7 @@ function updatePlaying() {
         player.vy = tramp.bounce;
         player.grounded = false;
         player.coyoteTimer = 0;
+        player.airJumpsLeft = game.doubleJumpUnlocked ? 1 : 0;
         player.boostTrailTimer = 26;
         tramp.squish = 1;
         game.screenShake = 3.5;
@@ -1662,16 +1853,19 @@ function resolvePlatformCollisions(player, platforms, axis) {
   }
 }
 
-function failLevel() {
+function failLevel(customMsg = "", isCrush = false) {
   const player = game.player;
   game.deaths += 1;
-  addFlash(player.x + player.width / 2, player.y + player.height / 2, "#fb7185", 14, 24);
-  addParticles(player.x + player.width / 2, player.y + player.height / 2, "#fb7185", 12, 2.2);
-  game.screenShake = 5;
-  playSound("death");
+  addFlash(player.x + player.width / 2, player.y + player.height / 2, "#fb7185", isCrush ? 20 : 14, 24);
+  addParticles(player.x + player.width / 2, player.y + player.height / 2, "#fb7185", isCrush ? 18 : 12, isCrush ? 3.2 : 2.2);
+  if (isCrush) {
+    addParticles(player.x + player.width / 2, player.y + player.height / 2, "#e0f2fe", 10, 2.6);
+  }
+  game.screenShake = isCrush ? 9 : 5;
+  playSound(isCrush ? "crush" : "death");
   spawnPlayer();
-  game.message = game.activeCheckpoint ? "De volta ao checkpoint." : getLevel().hint;
-  game.messageTimer = 110;
+  game.message = customMsg || (game.activeCheckpoint ? "De volta ao checkpoint." : getLevel().hint);
+  game.messageTimer = isCrush ? 140 : 110;
 }
 
 function update() {
@@ -2370,6 +2564,16 @@ function drawLevel(level) {
     }
   }
 
+  if (level.powerUp && !level.powerUp.collected) {
+    drawDoubleJumpPowerUp(level.powerUp);
+  }
+
+  if (level.refreshCrystals) {
+    for (const crystal of level.refreshCrystals) {
+      drawRefreshCrystal(crystal);
+    }
+  }
+
   drawCheckpoint(level.checkpoint);
 
   for (const heart of level.hearts) {
@@ -2728,9 +2932,9 @@ function drawGoal(goal) {
     return;
   }
 
-  // Globo de neve mágico do resgate final
+  // Globo de neve mágico do resgate final (pés do garoto firmemente apoiados na base do globo!)
   const hugging = game.state === "cutscene" && game.cutsceneTimer > 70;
-  drawBoy(gx + (hugging ? 26 : 18), gy + 74, hugging);
+  drawBoy(gx + (hugging ? 26 : 18), gy + gh - 8, hugging);
 
   if (game.endingUnlocked) {
     const glow = 0.2 + Math.sin(game.tick * 0.1) * 0.1;
@@ -3026,13 +3230,92 @@ const FELIPE_HAPPY = [
   "..kkkkk..kkkkk....",
 ];
 
+function drawDoubleJumpPowerUp(pu) {
+  const bob = Math.sin(game.tick * 0.08) * 5;
+  const px = Math.round(pu.x);
+  const py = Math.round(pu.y + bob);
+  const pulse = 1 + Math.sin(game.tick * 0.1) * 0.12;
+
+  // Aura ciano + dourada
+  const glow = ctx.createRadialGradient(px, py, 3, px, py, 28 * pulse);
+  glow.addColorStop(0, "rgba(56, 189, 248, 0.55)");
+  glow.addColorStop(0.55, "rgba(245, 208, 118, 0.22)");
+  glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.arc(px, py, 28 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Asinhas pixel art + núcleo dourado
+  const wingGrid = [
+    "kk...........kk",
+    "kWWk.......kWWk",
+    "kWCCk.kkk.kCCWk",
+    ".kWCCkWYYkCCWk.",
+    "..kWCCkYYkCCWk.",
+    "...kkCkYYkCkk..",
+    ".....kkYYkk....",
+    ".......kk......",
+  ];
+  const wingPal = { k: "#0c1428", W: "#ffffff", C: "#38bdf8", Y: "#f5d076" };
+  drawPixelGrid(wingGrid, wingPal, px - 15, py - 8, 2);
+
+  // Etiqueta discreta acima do altar
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.font = `700 10px ${FONT}`;
+  ctx.fillStyle = "#f5d076";
+  ctx.fillText("PULO DUPLO", px, py - 18);
+  ctx.restore();
+}
+
+function drawRefreshCrystal(c) {
+  const cx = Math.round(c.x);
+  const cy = Math.round(c.y + Math.sin(game.tick * 0.09 + c.x * 0.04) * 3);
+
+  if (c.cooldown > 0) {
+    // Contorno pontilhado enquanto recarrega
+    ctx.save();
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 10);
+    ctx.lineTo(cx + 8, cy);
+    ctx.lineTo(cx, cy + 10);
+    ctx.lineTo(cx - 8, cy);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  ctx.fillStyle = "rgba(56, 189, 248, 0.25)";
+  ctx.beginPath();
+  ctx.arc(cx, cy, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  const crystalGrid = [
+    "....k....",
+    "...kWk...",
+    "..kWCCk..",
+    ".kWCCCbk.",
+    "kWCCCCbbk",
+    ".kCCCbbk.",
+    "..kCbbk..",
+    "...kbk...",
+    "....k....",
+  ];
+  drawPixelGrid(crystalGrid, { k: "#082f49", W: "#ffffff", C: "#38bdf8", b: "#0284c7" }, cx - 9, cy - 9, 2);
+}
+
 function drawPlayer(player, customScale = 1) {
   const running = player.grounded && Math.abs(player.vx) > 0.3;
   const airborne = !player.grounded;
   const runToggle = Math.floor(game.tick / 7) % 2 === 0;
   const blink = !airborne && !running && Math.floor(game.tick / 26) % 8 === 0;
-  const bob = airborne ? 0 : Math.sin(game.tick * (running ? 0.42 : 0.08)) * 1.2;
   const squash = player.squashTimer ? (player.squashTimer / 8) * 0.1 : 0;
+  // Respiração sutil ancorada na sola das botas (ZERO levitação no chão!)
+  const breathe = !airborne && !running ? Math.sin(game.tick * 0.07) * 0.016 : 0;
 
   // Cauda de cabelo ruivo com física dinâmica (estilo Madeline em Celeste!)
   if (player.hairNodes && customScale === 1) {
@@ -3057,22 +3340,30 @@ function drawPlayer(player, customScale = 1) {
 
   const px = 2.25 * customScale;
   const spriteW = 18 * px;
-  const spriteH = 24 * px;
+  // Trim trailing empty rows on run/jump so boots ALWAYS rest flush at y = 0!
+  let bottomRow = sprite.length;
+  while (bottomRow > 1 && /^[\.\s]+$/.test(sprite[bottomRow - 1])) {
+    bottomRow -= 1;
+  }
+  const spriteH = bottomRow * px;
 
   ctx.save();
-  ctx.translate(Math.round(player.x + player.width / 2), Math.round(player.y + player.height + bob));
-  ctx.scale((player.facing < 0 ? -1 : 1) * (1 + squash), 1 - squash);
-  drawPixelGrid(sprite, DUDA_PALETTE, -spriteW / 2, -spriteH + 2, px);
+  ctx.translate(Math.round(player.x + player.width / 2), Math.round(player.y + player.height));
+  ctx.scale((player.facing < 0 ? -1 : 1) * (1 + squash), 1 - squash + breathe);
+  drawPixelGrid(sprite, DUDA_PALETTE, -spriteW / 2, -spriteH, px);
   ctx.restore();
 }
 
-function drawBoy(x, y, happy = false, customScale = 1) {
-  const bob = Math.sin(game.tick * 0.07) * 1.2;
+function drawBoy(x, bottomY, happy = false, customScale = 1) {
   const px = 2.55 * customScale;
   const sprite = happy ? FELIPE_HAPPY : FELIPE_IDLE;
+  const spriteH = sprite.length * px;
+  // Respiração sutil ancorada nos pés (ZERO levitação!)
+  const breathe = Math.sin(game.tick * 0.06) * 0.015;
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(y + bob));
-  drawPixelGrid(sprite, FELIPE_PALETTE, 0, 0, px);
+  ctx.translate(Math.round(x), Math.round(bottomY));
+  ctx.scale(1, 1 + breathe);
+  drawPixelGrid(sprite, FELIPE_PALETTE, 0, -spriteH, px);
   ctx.restore();
 }
 
@@ -3097,11 +3388,11 @@ function drawMenuScene() {
   // Vitral giratório Station of Awakening na direita (composição assimétrica KH!)
   drawStainedGlassRosette(710, 240, 178, 0.34);
 
-  // Penhasco nevado na direita onde Duda e Felipe aguardam sob a Árvore de Natal
+  // Penhasco nevado na direita onde Duda e Felipe aguardam com os pés firmes no chão
   drawPlatform({ x: 542, y: 404, width: 422, height: 140 }, levels[9]);
   drawChristmasTree(792, 404, 1.08, true);
   drawPlayer({ x: 604, y: 352, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.28);
-  drawBoy(674, 326, true, 1.22);
+  drawBoy(674, 404, true, 1.22);
 
   // Coração sutil pulsando entre os dois
   const hPulse = 1 + Math.sin(game.tick * 0.08) * 0.1;
@@ -3112,12 +3403,13 @@ function drawHud(level) {
   const biome = getBiome(level);
 
   // Barra de status KH no canto superior esquerdo (chanfrada, azul-real, borda prata)
+  const hudWidth = game.doubleJumpUnlocked ? 364 : 318;
   ctx.save();
   ctx.fillStyle = "rgba(4, 14, 36, 0.84)";
   ctx.beginPath();
   ctx.moveTo(14, 12);
-  ctx.lineTo(318, 12);
-  ctx.lineTo(302, 74);
+  ctx.lineTo(hudWidth, 12);
+  ctx.lineTo(hudWidth - 16, 74);
   ctx.lineTo(14, 74);
   ctx.closePath();
   ctx.fill();
@@ -3139,7 +3431,7 @@ function drawHud(level) {
   ctx.font = `700 15px ${FONT}`;
   ctx.fillText(level.name.toUpperCase(), 102, 30);
 
-  // Linha inferior: Corações, Chave/Estrela, Checkpoint
+  // Linha inferior: Corações, Chave/Estrela, Checkpoint + indicador de Pulo Duplo
   drawHeartShape(35, 52, 6.2, "#f43f5e");
   ctx.fillStyle = "#f8fafc";
   ctx.font = `700 12px ${FONT}`;
@@ -3148,10 +3440,16 @@ function drawHud(level) {
   const keyLabel = level.key.isStar ? "ESTRELA" : "CHAVE";
   ctx.fillStyle = game.collectedKey ? "#4ade80" : "#f5d076";
   ctx.font = `700 11px ${FONT}`;
-  ctx.fillText(game.collectedKey ? `${keyLabel} OK` : keyLabel, 108, 57);
+  ctx.fillText(game.collectedKey ? `${keyLabel} OK` : keyLabel, 106, 57);
 
   ctx.fillStyle = game.activeCheckpoint ? "#93c5fd" : "rgba(148, 163, 184, 0.72)";
-  ctx.fillText(game.activeCheckpoint ? "CHECKPOINT OK" : "SEM CHECKPOINT", 190, 57);
+  ctx.fillText(game.activeCheckpoint ? "CP OK" : "SEM CP", 184, 57);
+
+  if (game.doubleJumpUnlocked) {
+    const ready = game.player.airJumpsLeft > 0;
+    ctx.fillStyle = ready ? "#38bdf8" : "rgba(148, 163, 184, 0.55)";
+    ctx.fillText(ready ? "2x PULO ATIVO" : "2x PULO", 248, 57);
+  }
   ctx.restore();
 }
 
@@ -3246,8 +3544,8 @@ function drawVictory() {
   ctx.fillText("Você venceu as 10 fases, acendeu a Árvore de Natal e libertou o garoto emo.", WIDTH / 2, 148);
 
   drawChristmasTree(WIDTH / 2, 336, 0.88, true);
-  drawPlayer({ x: WIDTH / 2 - 98, y: 280, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.24);
-  drawBoy(WIDTH / 2 + 54, 254, true, 1.18);
+  drawPlayer({ x: WIDTH / 2 - 98, y: 284, width: 28, height: 52, facing: 1, grounded: true, vx: 0 }, 1.24);
+  drawBoy(WIDTH / 2 + 54, 336, true, 1.18);
   const pulseHeart = 1 + Math.sin(game.tick * 0.1) * 0.12;
   drawHeartShape(WIDTH / 2 - 84, 236 + Math.sin(game.tick * 0.08) * 3, 9 * pulseHeart, "#f43f5e");
   drawHeartShape(WIDTH / 2 + 78, 230 + Math.cos(game.tick * 0.08) * 3, 9 * pulseHeart, "#fb7185");
@@ -3373,6 +3671,7 @@ function gameLoop() {
 function triggerJumpInput(pressed) {
   if (pressed && !keys.jumpHeld) {
     game.player.jumpBufferTimer = JUMP_BUFFER_FRAMES;
+    keys.jumpJustPressed = true;
   }
   keys.jump = pressed;
   keys.jumpHeld = pressed;
